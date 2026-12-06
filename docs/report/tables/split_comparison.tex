@@ -1,0 +1,25 @@
+\begin{table}
+\caption{Random vs time-ordered split (full training data, otherwise the reference protocol). Time-ordered: within every capture day and sub-label (one attack session or benign day), the earliest 81\% of the flows train, the next 9\% validate and the latest 10\% test. Delta = time minus random; FAR = false-alarm rate on Normal flows.}
+\vspace{0.35em}
+\label{tab:split-comparison}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Run & Macro-F1 random & Macro-F1 time & Delta & eps & FAR random & FAR time \\
+\midrule
+LogReg / Sentence (transcription) & 0.8204 & 0.7750 & -0.0454 & 0.0333 & 0.0283 & 0.0330 \\
+LogReg / Structured tokens & 0.8764 & 0.9127 & +0.0364 & 0.0050 & 0.0272 & 0.0187 \\
+LogReg / Time series & 0.7314 & 0.7584 & +0.0271 & 0.0050 & 0.0521 & 0.0389 \\
+LightGBM / Sentence (transcription) & 0.9493 & 0.9452 & -0.0041 & 0.0050 & 0.0219 & 0.0145 \\
+LightGBM / Structured tokens & 0.9217 & 0.9529 & +0.0312 & 0.0146 & 0.0170 & 0.0102 \\
+LightGBM / Time series & 0.9560 & 0.9466 & -0.0094 & 0.0062 & 0.0232 & 0.0127 \\
+LSTM / Sentence (transcription) & 0.9774 & 0.9567 & -0.0207 & 0.0050 & 0.0113 & 0.0054 \\
+LSTM / Structured tokens & 0.9712 & 0.9543 & -0.0169 & 0.0050 & 0.0158 & 0.0089 \\
+LSTM / Time series & 0.9762 & 0.9551 & -0.0211 & 0.0087 & 0.0133 & 0.0110 \\
+Transformer / Sentence (transcription) & 0.9737 & 0.9517 & -0.0220 & 0.0050 & 0.0117 & 0.0110 \\
+Transformer / Structured tokens & 0.9739 & 0.9517 & -0.0222 & 0.0067 & 0.0135 & 0.0095 \\
+Transformer / Time series & 0.9750 & 0.9534 & -0.0215 & 0.0055 & 0.0137 & 0.0105 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

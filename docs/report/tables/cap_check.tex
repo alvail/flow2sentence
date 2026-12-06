@@ -1,0 +1,15 @@
+\begin{table}
+\caption{Effect of the per-class training cap (250,000 flows) compared with training on all flows (same validation and test split).}
+\vspace{0.35em}
+\label{tab:cap-check}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Run & Macro-F1 (capped) & Macro-F1 (all) & Delta & FAR (capped) & FAR (all) \\
+\midrule
+LightGBM / Sentence (transcription) & 0.9493 & 0.9531 & -0.0037 & 0.0219 & 0.0201 \\
+LSTM / Structured tokens & 0.9712 & 0.9771 & -0.0059 & 0.0158 & 0.0111 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

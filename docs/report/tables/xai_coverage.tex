@@ -1,0 +1,25 @@
+\begin{table}
+\caption{Explainability coverage of the primary runs (explanations are computed for these runs only): SHAP and additional explanation methods.}
+\vspace{0.35em}
+\label{tab:xai-coverage}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrl}
+\toprule
+Model & Input & Runs & SHAP ok & Other XAI ok & Methods \\
+\midrule
+LightGBM & Sentence (transcription) & 1 & 1 & 1 & SHAP-TreeExplainer, permutation\_importance \\
+LightGBM & Structured tokens & 1 & 1 & 1 & SHAP-TreeExplainer, permutation\_importance \\
+LightGBM & Time series & 1 & 1 & 1 & SHAP-TreeExplainer, permutation\_importance \\
+LogReg & Sentence (transcription) & 1 & 1 & 1 & SHAP-LinearExplainer, permutation\_importance \\
+LogReg & Structured tokens & 1 & 1 & 1 & SHAP-LinearExplainer, permutation\_importance \\
+LogReg & Time series & 1 & 1 & 1 & SHAP-LinearExplainer, permutation\_importance \\
+LSTM & Sentence (transcription) & 1 & 1 & 1 & SHAP-GradientExplainer, counterfactual\_token\_editing, occlusion\_token\_importance \\
+LSTM & Structured tokens & 1 & 1 & 1 & SHAP-GradientExplainer, counterfactual\_token\_editing, occlusion\_token\_importance \\
+LSTM & Time series & 1 & 1 & 1 & SHAP-GradientExplainer, gradient\_channel\_importance, occlusion\_channel\_importance \\
+Transformer & Sentence (transcription) & 1 & 1 & 1 & SHAP-GradientExplainer, counterfactual\_token\_editing, occlusion\_token\_importance \\
+Transformer & Structured tokens & 1 & 1 & 1 & SHAP-GradientExplainer, counterfactual\_token\_editing, occlusion\_token\_importance \\
+Transformer & Time series & 1 & 1 & 1 & SHAP-GradientExplainer, gradient\_channel\_importance, occlusion\_channel\_importance \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

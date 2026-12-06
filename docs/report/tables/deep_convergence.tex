@@ -1,0 +1,59 @@
+\begin{table}
+\caption{Training convergence of deep runs (early stopping on validation macro-F1). 'True' in the last column means the best epoch was the final allowed epoch, i.e. training may be under-converged.}
+\vspace{0.35em}
+\label{tab:deep-convergence}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllrrrrrr}
+\toprule
+Run & Variant & Setting & Max ep. & Ran & Best ep. & Val macro-F1 & Test macro-F1 & At cap \\
+\midrule
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=0.25 & 25 & 22 & 17 & 0.9711 & 0.9749 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b10 m1 s3]] & imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9761 & 0.9774 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b10 m1]] & imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9736 & 0.9772 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 18 & 13 & 0.9761 & 0.9771 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 13 & 8 & 0.9758 & 0.9757 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 22 & 17 & 0.9767 & 0.9732 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc quantile10]] & imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9698 & 0.9710 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m3]] & imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9728 & 0.9709 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc unif] Gap [enc b10 m1]] & imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9623 & 0.9620 & False \\
+LSTM / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/time/tf=1.00 & 25 & 13 & 8 & 0.9698 & 0.9567 & False \\
+LSTM / Structured tokens & structured-tokens & full/default/random/tf=1.00 & 25 & 16 & 11 & 0.9594 & 0.9585 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_both/random/tf=1.00 & 25 & 10 & 5 & 0.7867 & 0.7868 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=0.25 & 25 & 17 & 12 & 0.9579 & 0.9543 & False \\
+LSTM / Structured tokens & structured-tokens & base/imbal\_none/random/tf=1.00 & 25 & 9 & 4 & 0.9688 & 0.9689 & False \\
+LSTM / Structured tokens & structured-tokens & dual/imbal\_none/random/tf=1.00 & 25 & 15 & 10 & 0.9665 & 0.9679 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 9 & 4 & 0.9721 & 0.9739 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 12 & 7 & 0.9725 & 0.9738 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 12 & 7 & 0.9711 & 0.9725 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 9 & 4 & 0.9748 & 0.9771 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 10 & 5 & 0.9735 & 0.9728 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9694 & 0.9712 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 14 & 9 & 0.9729 & 0.9683 & False \\
+LSTM / Structured tokens & structured-tokens & relative/imbal\_none/random/tf=1.00 & 25 & 9 & 4 & 0.9689 & 0.9687 & False \\
+LSTM / Structured tokens & structured-tokens & relative\_dual/imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9674 & 0.9666 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_none/time/tf=1.00 & 25 & 9 & 4 & 0.9668 & 0.9543 & False \\
+LSTM / Structured tokens & structured-tokens & full/imbal\_sampler\_only/random/tf=1.00 & 25 & 8 & 3 & 0.8990 & 0.9037 & False \\
+LSTM / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=0.25 & 25 & 25 & 25 & 0.9724 & 0.9690 & True \\
+LSTM / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 20 & 15 & 0.9753 & 0.9762 & False \\
+LSTM / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 10 & 5 & 0.9725 & 0.9714 & False \\
+LSTM / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 14 & 9 & 0.9730 & 0.9675 & False \\
+LSTM / Time series & timeseries-gap\_size\_dir & imbal\_none/time/tf=1.00 & 25 & 14 & 9 & 0.9679 & 0.9551 & False \\
+Transformer / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=0.25 & 25 & 16 & 11 & 0.9615 & 0.9668 & False \\
+Transformer / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 25 & 20 & 0.9725 & 0.9737 & False \\
+Transformer / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 20 & 15 & 0.9751 & 0.9732 & False \\
+Transformer / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/random/tf=1.00 & 25 & 21 & 16 & 0.9737 & 0.9723 & False \\
+Transformer / Sentence (transcription) & Sent [Size [enc log2] Gap [enc b2 m1]] & imbal\_none/time/tf=1.00 & 25 & 11 & 6 & 0.9670 & 0.9517 & False \\
+Transformer / Structured tokens & structured-tokens & full/imbal\_none/random/tf=0.25 & 25 & 8 & 3 & 0.9631 & 0.9626 & False \\
+Transformer / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 8 & 3 & 0.9714 & 0.9739 & False \\
+Transformer / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 9 & 4 & 0.9689 & 0.9709 & False \\
+Transformer / Structured tokens & structured-tokens & full/imbal\_none/random/tf=1.00 & 25 & 11 & 6 & 0.9713 & 0.9672 & False \\
+Transformer / Structured tokens & structured-tokens & full/imbal\_none/time/tf=1.00 & 25 & 7 & 2 & 0.9650 & 0.9517 & False \\
+Transformer / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=0.25 & 25 & 16 & 11 & 0.9661 & 0.9648 & False \\
+Transformer / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 17 & 12 & 0.9715 & 0.9750 & False \\
+Transformer / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 22 & 17 & 0.9748 & 0.9707 & False \\
+Transformer / Time series & timeseries-gap\_size\_dir & imbal\_none/random/tf=1.00 & 25 & 17 & 12 & 0.9715 & 0.9698 & False \\
+Transformer / Time series & timeseries-gap\_size\_dir & imbal\_none/time/tf=1.00 & 25 & 20 & 15 & 0.9671 & 0.9534 & False \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Sequence Models on Packet Metadata for Intrusion Detection: flow transcriptions, structured packet tokens and time series on CIC-IDS2017"
+type: software
+authors:
+  - family-names: Sifel
+    given-names: Alexander
+repository-code: "https://github.com/alvail/flow2sentence"
+license: MIT
+date-released: "2026-12-06"
+keywords:
+  - intrusion detection
+  - encrypted traffic
+  - CIC-IDS2017
+  - LSTM
+  - Transformer
+  - flow2sentence

@@ -1,0 +1,20 @@
+\begin{table}
+\caption{Test macro-F1 of each transcription variant per model (sentence input, reference protocol). Tabular models read symbol statistics of the text, the LSTM reads it as byte tokens. * marks the variant chosen by validation macro-F1, which is carried into the main comparison. The last row is the spread across variants; compare it with the noise threshold $\varepsilon$.}
+\vspace{0.35em}
+\label{tab:time-encoding}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Variant & Size encoding & Gap encoding & LogReg & LightGBM & LSTM & Transformer \\
+\midrule
+V1 & log2 bins & base-10 digits, padded to 3 & 0.7466 & 0.9397 & 0.9709 & -- \\
+V2 & log2 bins & base-10 digits & 0.7391 & 0.9443 & 0.9772 & -- \\
+V3 & log2 bins & base-10 digits of gap/3 & 0.7732 & 0.9100 & 0.9774 & -- \\
+V4 & log2 bins & binary digits & 0.7745 & 0.9493* & 0.9771* & 0.9737* \\
+V5 & log2 bins & decile bins & 0.8204* & 0.8564 & 0.9710 & -- \\
+V6 & uniform bins & base-10 digits & 0.5649 & 0.9292 & 0.9620 & -- \\
+max - min &  &  & 0.2555 & 0.0929 & 0.0154 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

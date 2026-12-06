@@ -1,0 +1,25 @@
+\begin{table}
+\caption{Run-to-run noise of the primary configurations over seeds (each seed draws a new split, training subsample and initialisation). The noise threshold of a family is twice its seed standard deviation, at least 0.005; a comparison uses the larger threshold of the two families involved.}
+\vspace{0.35em}
+\label{tab:noise-by-family}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrlll}
+\toprule
+Model & Input & Seeds & Mean macro-F1 & Seed std & eps \\
+\midrule
+LogReg & Sentence (transcription) & 3 & 0.8014 & 0.0167 & 0.0333 \\
+LogReg & Structured tokens & 3 & 0.8751 & 0.0012 & 0.0050 \\
+LogReg & Time series & 3 & 0.7318 & 0.0009 & 0.0050 \\
+LightGBM & Sentence (transcription) & 3 & 0.9490 & 0.0012 & 0.0050 \\
+LightGBM & Structured tokens & 3 & 0.9299 & 0.0073 & 0.0146 \\
+LightGBM & Time series & 3 & 0.9531 & 0.0031 & 0.0062 \\
+LSTM & Sentence (transcription) & 3 & 0.9753 & 0.0020 & 0.0050 \\
+LSTM & Structured tokens & 3 & 0.9708 & 0.0023 & 0.0050 \\
+LSTM & Time series & 3 & 0.9717 & 0.0044 & 0.0087 \\
+Transformer & Sentence (transcription) & 3 & 0.9731 & 0.0007 & 0.0050 \\
+Transformer & Structured tokens & 3 & 0.9707 & 0.0034 & 0.0067 \\
+Transformer & Time series & 3 & 0.9718 & 0.0027 & 0.0055 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

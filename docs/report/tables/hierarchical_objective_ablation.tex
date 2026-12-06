@@ -1,0 +1,17 @@
+\begin{table}
+\caption{Flat versus hierarchical training objective for LightGBM (reference protocol, seed 9). Flat: one seven-class model with balanced class weights. Hierarchical: a binary attack-versus-Normal model followed by an attack-type model trained on attack flows only, both with balanced class weights. FAR/DR: false-alarm and detection rate; P / R: precision and recall.}
+\vspace{0.35em}
+\label{tab:hierarchical-objective-ablation}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Run & Objective & Macro-F1 & FAR & DR & Infiltration P / R & Botnet P / R \\
+\midrule
+LightGBM / Sentence (transcription) & flat & 0.9493 & 2.19\% & 98.86\% & 0.755 / 0.924 & 0.851 / 1.000 \\
+LightGBM / Sentence (transcription) & hierarchical & 0.9707 & 1.25\% & 98.42\% & 0.960 / 0.903 & 0.949 / 1.000 \\
+LightGBM / Time series & flat & 0.9560 & 2.32\% & 99.30\% & 0.667 / 0.940 & 0.987 / 1.000 \\
+LightGBM / Time series & hierarchical & 0.9794 & 1.00\% & 98.88\% & 0.955 / 0.909 & 1.000 / 1.000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}
+\caption{Open-set check: Web Attack is removed from training and validation and appears only in the test set. AUROC: how well a low maximum class probability separates the unseen flows from known ones. Flagged: share of unseen flows assigned to any attack class; Top prediction: their most frequent predicted class. Rejected@80\%: share of unseen flows among the 20\% least confident predictions that would be deferred to an analyst; Known acc.@80\%: accuracy on the known classes among the retained 80\%.}
+\vspace{0.35em}
+\label{tab:open-set-summary}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrlrr}
+\toprule
+Run & Held out & AUROC & Flagged & Top prediction & Rejected@80\% & Known acc.@80\% \\
+\midrule
+LightGBM / Sentence (transcription) & Web Attack & 0.7523 & 0.5682 & PortScan & 0.4243 & 0.9908 \\
+LightGBM / Time series & Web Attack & 0.7559 & 0.4541 & Normal & 0.6203 & 0.9944 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

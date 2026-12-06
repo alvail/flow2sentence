@@ -1,0 +1,8 @@
+Class,Flows,Share,Days,Median pkts/flow,> 128 pkts,Sub-labels (flows)
+Normal,2368334,0.7891145537450167,"Friday, Monday, Thursday, Tuesday, Wednesday",2.0,0.007744684660187288,--
+DoS / DDoS,384441,0.12809341425503665,"Friday, Wednesday",12.0,2.601179374728502e-06,"LOIT (167369), DoS Hulk (155084), DoS GoldenEye (24807), DoS Slowhttptest (19738), DoS slowloris (17441), Heartbleed (2)"
+PortScan,160195,0.05337600437150459,Friday,2.0,0.0,"PortScan - Firewall off (159840), PortScan - Firewall on (355)"
+Infiltration,71620,0.023863350498374847,Thursday,4.0,0.0008517173973750349,"Dropbox download (Portscan + Nmap) (71565), Cool disk (55)"
+Brute Force,11892,0.003962342420087596,Tuesday,12.0,0.0,"FTP-Patator (9420), SSH-Patator (2472)"
+Web Attack,4030,0.0013427716072109833,Thursday,3.0,0.022084367245657568,"Brute Force (2696), XSS (1316), Sql Injection (18)"
+Botnet,743,0.0002475631027686751,Friday,9.0,0.0,ARES (743)

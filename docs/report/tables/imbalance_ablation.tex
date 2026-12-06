@@ -1,0 +1,17 @@
+\begin{table}
+\caption{Imbalance handling of the deep models (reference protocol otherwise). The four settings are compared for the LSTM on structured tokens (stage A); * marks the setting selected on validation and used for all other deep runs, which are additionally compared with the class-weighted loss where both exist. FAR = share of Normal flows flagged as an attack. The weighted sampler already balances classes per batch; combining it with a class-weighted loss weights rare classes twice.}
+\vspace{0.35em}
+\label{tab:imbalance-ablation}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+Run & Imbalance handling & Macro-F1 & Acc. & Macro-P & Macro-R & FAR & Min attack recall \\
+\midrule
+LSTM / Structured tokens & no rebalancing * & 0.9712 & 0.9851 & 0.9626 & 0.9805 & 0.0158 & 0.9055 \\
+LSTM / Structured tokens & class-weighted loss & 0.9585 & 0.9825 & 0.9371 & 0.9814 & 0.0191 & 0.9109 \\
+LSTM / Structured tokens & weighted sampler only & 0.9037 & 0.9845 & 0.8641 & 0.9830 & 0.0160 & 0.9065 \\
+LSTM / Structured tokens & weighted sampler + class-weighted loss & 0.7868 & 0.8844 & 0.7324 & 0.9716 & 0.1442 & 0.9535 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

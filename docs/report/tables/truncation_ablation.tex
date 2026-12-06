@@ -1,0 +1,17 @@
+\begin{table}
+\caption{Sequence truncation ablation (macro-F1).}
+\vspace{0.35em}
+\label{tab:truncation-ablation}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrr}
+\toprule
+model & input\_type & head & middle & random\_window & tail \\
+\midrule
+lstm & sentence & -- & -- & -- & 0.9774 \\
+lstm & structured & 0.9739 & 0.9738 & 0.9725 & 0.9712 \\
+transformer & sentence & -- & -- & -- & 0.9737 \\
+transformer & structured & -- & -- & -- & 0.9739 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

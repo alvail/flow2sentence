@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage[section]{placeins}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt}
+
+% Generated macros (profile name, number of completed runs, noise threshold).
+\IfFileExists{tables/experiments_root.tex}{\input{tables/experiments_root.tex}}{\newcommand{\ExperimentProfile}{--}\newcommand{\CompletedRuns}{--}}
+\IfFileExists{tables/noise_threshold.tex}{\input{tables/noise_threshold.tex}}{\newcommand{\NoiseEps}{--}\newcommand{\NoiseSource}{--}\newcommand{\TrainCap}{250,000}}
+% Include a generated asset if it exists, otherwise print a short placeholder.
+\newcommand{\asset}[2]{\IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\par\noindent\textit{[#2 -- not available in profile \texttt{\ExperimentProfile}.]}\par}}
+\newcommand{\findings}[1]{\IfFileExists{tables/findings_#1.tex}{\input{tables/findings_#1.tex}}{}}
+\newcommand{\figasset}[3]{\IfFileExists{figures/#1.png}{\begin{figure}[htbp]\centering\includegraphics[width=#2\linewidth]{figures/#1.png}\caption{#3}\label{fig:#1}\end{figure}}{}}
+
+\input{../supervisors.tex}
+\newcommand{\CoSupervisorLine}{\ifx\CoSupervisor\empty\else\\\small Co-supervisor: \CoSupervisor\ifx\CoSupervisorAffil\empty\else, \CoSupervisorAffil\fi\fi}
+\title{Sequence Models on Packet Metadata for Intrusion Detection\\[6pt]\large Flow transcriptions, structured packet tokens and time series\\compared with LSTM, Transformer and tabular baselines on CIC-IDS2017}
+\author{Alexander Sifel \small(student ID 01427034)\\[4pt]\small Interdisciplinary Project in Data Science (194.147), Master's programme Data Science, TU Wien\\\small Main supervisor: \MainSupervisor\\\small \MainSupervisorAffil\CoSupervisorLine\\\small Domain-specific lecture: 389.159 Network Security (VU, 3.0\,ECTS), completed 30.06.2022}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Encrypted traffic leaves only packet sizes, inter-arrival times and directions for intrusion detection. Earlier student projects turned such flows into sentence-like transcriptions (\emph{flow2sentence}) and classified them with bag-of-words models and an LSTM in a binary, per-day setting. This project develops the transcription further, in particular the symbolisation of inter-arrival times; proposes \emph{structured packet tokens}, one composite token per packet; and compares the transcription, the structured tokens and the raw time series with Logistic Regression, LightGBM, LSTM and Transformer under one controlled protocol on the complete CIC-IDS2017 week. An audit of the project's own initial notebook implementation and of early pipeline versions found and corrected eleven methodological errors, among them a double imbalance correction, test data in feature vocabularies, a time split that removed whole classes and a wrong address in the labelling rules. With these corrected and every difference judged against measured run-to-run noise, LSTM and Transformer reach 0.971--0.977 macro-F1 on all three representations; LightGBM reaches the same level (0.979) once a hierarchical objective separates the attack-versus-Normal decision from the attack type. The representation hardly matters for the sequence models, and refined timing encodings bring no measurable gain: on the symbolic representations the models decide mainly by payload sizes and directions, and coarse timing symbols already carry the timing information they use. Explicit rebalancing hurts once redundant majority data is capped, for the sequence models and the baselines alike. Linking every test prediction back to its flow shows that most residual errors are label problems: missed attacks are benign-looking downloads of a compromised host, and a third of the false alarms of the sequence models are attack traffic outside the documented attack windows. SHAP is applicable to all models, but token-level explanations of the sequence models are unstable across methods.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+%==================================================================================================
+\section{Introduction}
+\label{sec:intro}
+Payload inspection is increasingly impossible because traffic is encrypted. What remains observable is the \emph{shape} of a communication: how large the packets are, how they alternate between the two endpoints and how long the pauses between them last. A bidirectional flow can therefore be read as a conversation, and attacks such as brute forcing, slow denial of service or port scanning have characteristic conversational rhythms.
+
+Two earlier interdisciplinary projects built on this idea. K\'alnay~\cite{kalnay2021} designed a transcription scheme that maps every packet to a printable symbol for its size and direction and encodes the pauses between packets, so that a flow becomes a sentence, and detected attacks with a Random Forest on bag-of-words features of these sentences. Marksfeld~\cite{marksfeld2021} trained an LSTM, a character-level CNN and bag-of-words models on the transcriptions and compared them with baselines on numerical flow features; the LSTM remained below the baselines. Both worked with binary labels (attack or not), mostly on single capture days and on subsampled benign traffic. This project continues their work. It asks whether the transcription can be improved, whether an LSTM trained on it can be made to handle the extreme class imbalance of intrusion data, whether its decisions can be explained, and how robust the experimental methodology behind such comparisons is. Unlike the earlier projects, it distinguishes all seven traffic classes on the complete CIC-IDS2017 week.
+
+\subsection{Project context}
+This report documents an Interdisciplinary Project in Data Science (194.147) at TU Wien. The main supervisor is Dr.~F\'elix Iglesias V\'azquez (Research Unit of Networks, Institute of Telecommunications)\ifx\CoSupervisor\empty\else, the co-supervisor is \CoSupervisor\fi. The application domain is network security; the associated domain-specific lecture is \emph{389.159 Network Security} (VU, 2.0\,h, 3.0\,ECTS, lecturer Tanja Zseby), completed on 30 June 2022 (certificate issued). The lecture covers the domain knowledge the project relies on: TCP/IP communication and flows, the attack types contained in CIC-IDS2017 (denial of service, port scans, brute-force logins, web attacks, botnets and infiltration) and the design and evaluation of intrusion detection systems, including the trade-off between detection and false alarms.
+
+\subsection{Research questions}
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item How can the flow2sentence transcription be improved, in particular the encoding of inter-arrival times? (Sections~\ref{sec:representations}, \ref{sec:res-variants}, \ref{sec:res-structured})
+  \item How should the LSTM be trained under strong class imbalance? (Section~\ref{sec:res-imbalance})
+  \item How do the representations (transcription, structured tokens, time series) and model families (tabular baselines, LSTM, Transformer) compare? (Section~\ref{sec:res-overall})
+  \item Which patterns characterise true positives, false positives and false negatives? (Sections~\ref{sec:outcomes}, \ref{sec:xai})
+  \item How usable is SHAP for explaining LSTM and Transformer predictions? (Section~\ref{sec:xai})
+  \item Which methodological pitfalls affect the conclusions of such a comparison, and how much? (Section~\ref{sec:corrections})
+\end{enumerate}
+
+\subsection{Contributions}
+\begin{itemize}
+  \item \textbf{Structured packet tokens}, a model-oriented representation with relative-time grammar, burst-segment tokens and adaptive binning, together with an ablation of each component.
+  \item \textbf{A controlled comparison} of three representations and four model families (every model on every representation, plus a hierarchical objective for LightGBM) under one protocol on the complete CIC-IDS2017 week, with decisions taken against measured run-to-run noise.
+  \item \textbf{A methodological audit} that identifies and corrects eleven errors, including two in the labels and the evaluation protocol, quantifies the most consequential ones and turns them into explicit ablations.
+  \item \textbf{A label-noise analysis} that links every test prediction to its flow and shows that most residual errors of the strong models are label problems.
+  \item \textbf{Outcome-specific analysis}: the test flows behind true positives, false positives and false negatives are profiled and visualised, and class-stratified SHAP and independent methods for all model families split attributions by the same outcomes.
+  \item \textbf{A reproducible, resumable pipeline} in plain Python scripts that replaces the project's initial notebooks and regenerates every number, table and figure of this report from the run artifacts.
+\end{itemize}
+
+%==================================================================================================
+\section{Background and Related Work}
+\label{sec:background}
+\paragraph{Flow-based intrusion detection.} Network intrusion detection systems either inspect payloads or describe connections by metadata. Under encryption only the latter is available, so detection quality depends on how the metadata sequence is represented. Ring et al.~\cite{ring2019} survey the available labelled datasets and stress realism, labelling quality and evaluation pitfalls. CIC-IDS2017~\cite{sharafaldin2018} is one of the most widely used of these datasets: a week of benign traffic from a mock enterprise network with scripted attacks injected at documented times.
+
+\paragraph{Security data as text.} Kakavand et al.~\cite{kakavand2015} and Suh-Lee et al.~\cite{suhlee2016} treat network and log data as text and apply text-mining methods to it, and Dion\'isio et al.~\cite{dionisio2019} show that deep sequence models can extract threat indicators from noisy text. flow2sentence~\cite{kalnay2021,marksfeld2021} transfers this view to packet metadata: if a flow is written as a sentence, models designed for language can read it.
+
+\paragraph{Sequence models and imbalance.} LSTMs~\cite{hochreiter1997} and Transformers~\cite{vaswani2017} learn order-dependent patterns directly from token or feature sequences; gradient-boosted trees such as LightGBM~\cite{ke2017} are the usual strong baseline on engineered features. Intrusion data are extremely imbalanced. The two standard remedies, re-sampling the mini-batches or re-weighting the loss~\cite{imbalanced_lstm}, are alternatives: combining them corrects the imbalance twice.
+
+\paragraph{Explainability.} SHAP~\cite{lundberg2017} attributes a prediction to input features with Shapley values. Model-specific estimators exist for linear and tree models; for neural sequence models, gradient-based approximations are applied to differentiable inputs~\cite{gritfeat_shap}, which for token models means the embedding layer rather than the integer token ids.
+
+%==================================================================================================
+\section{Data}
+\label{sec:data}
+\subsection{CIC-IDS2017 and flow construction}
+The project uses all five working-day captures of CIC-IDS2017 (Monday to Friday). Only TCP packets are used. Packets are grouped into bidirectional connections (both IP addresses and ports) and split into flows whenever the connection is idle for at least 3\,s. For every packet, the TCP payload size, the direction (sent by the initiator of the flow or by the other endpoint) and the gap to the previous packet of the connection are kept; nothing else is visible to the models. The gap of a flow's first packet is therefore the idle time since the previous flow of the same connection (at least 3\,s), while all later gaps are inter-arrival times within the flow. Pure acknowledgements carry no payload, which is why many sizes are zero.
+
+Labels are transferred from the published attack schedule (attacker and victim addresses with time windows). The schedule is shifted by $+3$\,h to the capture clock, and a flow receives an attack label if its time span overlaps an attack window (inclusive) and its endpoints match the attacker--victim pair, or only the attacker for attacks without a fixed victim such as the botnet. Appendix~\ref{app:labeling} lists the full schedule. Every flow keeps both the coarse class (seven classes) and the fine-grained sub-label (attack tool or scenario).
+
+Three properties of this labelling matter for the results. First, it is only as good as the schedule: an error in one rule silently turns an attack session into benign traffic (correction E11 in Section~\ref{sec:corrections}). Second, attacker traffic outside the documented windows keeps the label Normal (Section~\ref{sec:label-noise}). Third, the infiltration scenario is labelled per host: during the 45 minutes in which the compromised Windows host scans the network, \emph{every} flow of that host is labelled Infiltration, including its ordinary background traffic. The Infiltration class therefore contains a share of flows that are benign in behaviour, which bounds its achievable recall (Section~\ref{sec:outcomes}).
+
+\asset{data_overview}{Data overview}
+
+\subsection{Class distribution and flow characteristics}
+Table~\ref{tab:class-distribution} and Figure~\ref{fig:data_distributions} summarise the data that the models see. Three properties shape the experimental design:
+\begin{itemize}
+  \item \textbf{Extreme imbalance.} Normal traffic dominates, and the smallest classes contain only 743 (Botnet) and about 4{,}000 flows (Web Attack), so a 10\,\% test split holds 74 and about 400 of them. Accuracy is therefore uninformative; macro-averaged metrics and per-class views are used throughout, and the noise of small classes has to be taken into account.
+  \item \textbf{Attacks are tied to days.} Each attack family was executed on a single day (except DoS/DDoS: DoS tools on Wednesday, DDoS on Friday), and Monday contains only benign traffic. Day-level effects and attack identity are therefore confounded; a random split over the whole week mixes all days into training and test.
+  \item \textbf{Heterogeneous rhythm and length.} The classes differ strongly in flow length, inter-arrival gaps and payload sizes (Figure~\ref{fig:data_distributions}). Gaps span several orders of magnitude, which motivates logarithmic or distribution-aware symbolisation, and some classes routinely exceed the sequence length of the deep models, which makes truncation a design choice.
+\end{itemize}
+
+\asset{class_distribution}{Class distribution}
+\figasset{data_distributions}{1.0}{Distribution of flow length (a), inter-arrival gaps within flows (b) and TCP payload sizes (c) per class, from a class-stratified sample of flows. Boxes show quartiles, whiskers 1.5 IQR, outliers omitted.}
+
+%==================================================================================================
+\section{Representations}
+\label{sec:representations}
+All three representations are derived from the same per-packet triplets $(s_t, g_t, d_t)$ of size, gap and direction. They differ in how much structure is imposed before learning (Table~\ref{tab:representation-example}).
+
+\subsection{flow2sentence transcriptions}
+A transcription concatenates one symbol pair per packet,
+\[
+\text{sentence} = \bigoplus_{t=1}^{T}\bigl[\phi_{\text{gap}}(g_t)\,\Vert\,\phi_{\text{size}}(s_t,d_t)\bigr].
+\]
+The size symbol is a letter whose case encodes the direction (upper case: sent by the flow initiator). It is obtained either from 26 half-step bins of $\log_2(1+s_t)$ or from 26 uniform bins over the size range. The gap symbol writes $\lfloor g_t \rfloor$ in milliseconds with digit symbols in base 10 or base 2, optionally zero-padded or with coarser 3\,ms units, or uses the decile of $g_t$. Positional digit encodings are implicitly logarithmic: the number of symbols grows with the order of magnitude of the gap. Decile bins instead allocate symbols according to the empirical distribution, which is the distribution-aware alternative asked for in the proposal. Table~\ref{tab:variants} defines the six variants used.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The six transcription variants. V1 is stored under the historical column name \texttt{Gap [enc b2 m3]}, but it is built from the 3-digit base-10 gap encoding. Uniform size bins and gap deciles are computed per capture day on all packets (unsupervised).}
+\label{tab:variants}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llll}
+\toprule
+Id & Size symbol & Gap symbol & Column name \\
+\midrule
+V1 & $\log_2$ bins & base-10 digits, zero-padded to 3 & \texttt{Sent [Size [enc log2] Gap [enc b2 m3]]} \\
+V2 & $\log_2$ bins & base-10 digits & \texttt{Sent [Size [enc log2] Gap [enc b10 m1]]} \\
+V3 & $\log_2$ bins & base-10 digits of $\lfloor g_t\rfloor/3$ & \texttt{Sent [Size [enc log2] Gap [enc b10 m1 s3]]} \\
+V4 & $\log_2$ bins & binary digits & \texttt{Sent [Size [enc log2] Gap [enc b2 m1]]} \\
+V5 & $\log_2$ bins & decile bins & \texttt{Sent [Size [enc log2] Gap [enc quantile10]]} \\
+V6 & uniform bins & base-10 digits & \texttt{Sent [Size [enc unif] Gap [enc b10 m1]]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Transcriptions are human-readable, but a character-level model has to work out where a symbol ends: gap symbols have variable length, and one packet spans several characters.
+
+\subsection{Structured packet tokens}
+Structured tokens make the packet the unit of the sequence. Each packet becomes a single composite token
+\[
+\texttt{D}d\,|\,\texttt{S}b_s\,|\,\texttt{G}b_g\,|\,\texttt{GD}b_{g\mid d}\,|\,\texttt{DG}b_{\Delta}\,|\,\texttt{B}\beta ,
+\]
+which combines direction, size bin, gap bin, direction-conditional gap bin, the bin of the change in log-gap relative to the previous packet, and a burst flag (gap in the lowest quartile). All bin edges and the token vocabulary (at most 4096 tokens) are fitted on the training split only. Two optional extensions add context that single packets lack. \emph{Relative-time grammar} tags each token with the direction and magnitude of the gap change (rise, fall, flat) and the direction transition. \emph{Dual-stream segment tokens} append, after a separator, one token per burst segment with its length and direction-flip density. Bin edges are either quantiles or one-dimensional $k$-means centres (adaptive binning). Table~\ref{tab:schemes} defines the schemes; \texttt{full} is the default.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Structured token schemes and the hypotheses their comparison tests.}
+\label{tab:schemes}
+\begin{tabular}{lcccl}
+\toprule
+Scheme & Relative grammar & Segment tokens & Bin edges & Used for \\
+\midrule
+\texttt{base} & -- & -- & quantile & reference \\
+\texttt{relative} & \checkmark & -- & quantile & H7 (vs \texttt{base}) \\
+\texttt{dual} & -- & \checkmark & quantile & H8 (vs \texttt{base}) \\
+\texttt{relative\_dual} & \checkmark & \checkmark & quantile & H9 reference \\
+\texttt{full} & \checkmark & \checkmark & $k$-means & H9 (vs \texttt{relative\_dual}), default \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Raw time series}
+The time series keeps the triplets as numbers, $\mathbf{x}_t = [\log(1+g_t), \log(1+s_t), d_t]$, standardised with training statistics. It is the reference that tests whether symbolisation helps at all.
+
+\begin{table}[htbp]
+\centering\small
+\caption{One flow of four packets, $(g_t, s_t, d_t) = (0, 60, +), (5.2, 60, -), (0.8, 52, +), (30, 150, -)$, in the three representations. Transcription symbols follow the actual encoder; structured bin indices are illustrative.}
+\label{tab:representation-example}
+\begin{tabular}{lp{0.68\textwidth}}
+\toprule
+Representation & Model input \\
+\midrule
+Transcription (V2) & \texttt{@K\&k@K\%@n}: per packet, the gap digits followed by the size letter \\
+Structured tokens (\texttt{base}) & \path{DP|S7|G1|GD1|DG8|B1} \path{DN|S7|G4|GD5|DG13|B0} \path{DP|S6|G2|GD2|DG4|B1} \path{DN|S9|G8|GD9|DG15|B0} \\
+Time series & $(0, 4.11, +1), (1.82, 4.11, -1), (0.59, 3.97, +1), (3.43, 5.02, -1)$, i.e.\ $(\log(1+g_t), \log(1+s_t), d_t)$ before standardisation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How the models consume the representations}
+Sequence models read sequences, and the tabular baselines need fixed-length feature vectors (Table~\ref{tab:model-input}). For the transcription, the baselines use length, entropy, symbol-class ratios, run-length statistics and the frequencies of the 32 most common symbols and bigrams (vocabulary chosen on the training split). For the time series, they use distribution statistics of gaps and sizes (moments, quantiles, deltas, gap--size correlation) overall and per direction, plus direction-flip and run statistics. For the structured tokens, they use token-sequence statistics (number of packet and segment tokens, token diversity, entropy and change rate), the share of packets per value of every token field (direction, size bin, gap bin, direction-conditional gap bin, gap-change bin, burst flag and relative-time tags) and of segments per length and flip-density bin, and the frequencies of the 32 most common tokens and token bigrams. Encoder and vocabularies are fitted on the training split with the same \texttt{full} scheme as for the deep models, so every model family sees every representation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Model input per representation. Deep models read at most 128 tokens or packets, keeping the end of the flow (tail truncation).}
+\label{tab:model-input}
+\begin{tabular}{lp{0.22\textwidth}p{0.2\textwidth}p{0.22\textwidth}}
+\toprule
+Model & Transcription & Structured tokens & Time series \\
+\midrule
+LogReg, LightGBM & symbol/bigram statistics & token/field statistics & per-flow summary statistics \\
+LSTM, Transformer & byte tokens & composite packet tokens & 3-channel sequence \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================================================
+\section{Experimental Design}
+\label{sec:design}
+\subsection{Models and training}
+\begin{itemize}
+  \item \textbf{Logistic Regression}: standardised features, multinomial, $C=1$.
+  \item \textbf{LightGBM}: 300 trees, learning rate 0.05, 63 leaves, row and column subsampling 0.9.
+  \item \textbf{LSTM}: one layer with 128 hidden units on 32-dimensional token embeddings (token inputs) or directly on the three channels; the last hidden state feeds a linear classifier.
+  \item \textbf{Transformer}: two encoder layers, $d_{\text{model}}=64$, four heads, learned or sinusoidal positions, masked mean pooling.
+\end{itemize}
+Deep models are trained with Adam (learning rate $10^{-3}$, batch size 256, mixed precision) for at most 25 epochs, with early stopping (patience 5) on validation macro-F1.
+
+\paragraph{Imbalance handling.} The baselines use scikit-learn's balanced class weights. For the deep models, the imbalance handling is selected on the validation set like every other design choice: in stage~A the LSTM on structured tokens is trained with no rebalancing, a class-balancing mini-batch sampler, a cross-entropy weighted by inverse class frequency, and both combined, and the setting with the best validation macro-F1 is used for all later deep runs (Section~\ref{sec:res-imbalance}). The structured tokens do not depend on the transcription variant, so this choice can precede the variant screening.
+
+\subsection{Protocol and metrics}
+\paragraph{Splits.} All models share one split per seed: a stratified 10\,\% test set, a stratified validation set of 10\,\% of the remainder, and the rest for training. The validation set is used for early stopping of the deep models and for every model-selection decision; the test set is used only for the reported results. Everything that is fitted (vocabularies, bin edges, normalisation) uses training rows only. The time-ordered split of the protocol checks keeps the same proportions but cuts every capture day and sub-label (one attack session or the benign traffic of one day) chronologically: the earliest flows train, the following ones validate and the latest ones are tested. Every class and attack session is thus present in all three parts, and the test flows lie strictly after the training flows of their session.
+
+\paragraph{Training cap.} The training part is dominated by redundant Normal flows (Table~\ref{tab:class-distribution}). Each class is therefore randomly capped at \TrainCap{} training flows, which leaves the rare classes untouched and reduces the training set roughly threefold. Validation and test sets are never capped, so all metrics refer to the real class distribution. The cap mainly removes redundant majority examples, but it also reduces the ratio between the largest (Normal) and the smallest class (Botnet) in the training data from about 3{,}200:1 to about 420:1; its cost is measured explicitly in the full profile (Section~\ref{sec:res-split}).
+
+\paragraph{Reference protocol and primary runs.} The \emph{reference protocol} is: weekday union, random split, full (capped) training set, seed 9, class weights for the baselines and the validation-selected imbalance handling for the deep models, token scheme \texttt{full} and tail truncation. Each model and representation has one \emph{primary run} under this protocol. For the transcription it uses the variant with the best \emph{validation} macro-F1 (Section~\ref{sec:res-variants} reports all variants), so the test set plays no role in the selection.
+
+The primary metric is macro-F1 on the test split, which weights all seven classes equally. Because an IDS is operated as a detector, two binary rates complement it: the \emph{false-alarm rate} (FAR, share of Normal flows flagged as any attack) and the \emph{detection rate} (DR, share of attack flows flagged as any attack, regardless of the attack class).
+
+\subsection{Hypotheses and decision rule}
+\label{sec:hypotheses}
+Table~\ref{tab:hypotheses} lists the design hypotheses. A difference counts as an effect only if it exceeds the noise threshold $\varepsilon$ of the compared configurations. For every model and representation, $\varepsilon$ is twice the standard deviation of macro-F1 between seeds of its primary configuration (each seed draws a new split, training subsample and initialisation), and at least 0.005; a comparison between two families uses the larger of their thresholds. Run-to-run noise differs by an order of magnitude between the linear baseline and the deep models (Table~\ref{tab:noise-by-family}), so a single threshold would either declare noise in the deep models an effect or hide real differences between the baselines. Families without repeated seeds fall back to the largest threshold, $\varepsilon = \NoiseEps$. A hypothesis is \emph{supported} if all compared models improve by more than $\varepsilon$, \emph{partially supported} if some improve and none deteriorate, \emph{not supported} if the differences are negative or within noise, and \emph{not evaluated} if the experiment is not part of the profile.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Design hypotheses and the comparisons that test them.}
+\label{tab:hypotheses}
+\begin{tabular}{lp{0.42\textwidth}p{0.42\textwidth}}
+\toprule
+& Hypothesis & Test \\
+\midrule
+H1 & Distribution-aware gap symbols (deciles) improve over positional digit encodings. & V5 vs best of V1--V4, V6, per model reading the transcription. \\
+H2 & Structured packet tokens improve over the transcription. & Primary structured run vs primary transcription run, per model family. \\
+H3 & Imbalance-aware training improves the LSTM over no rebalancing. & Weighted loss vs none, LSTM on structured tokens. \\
+H4 & A time-ordered split (per attack session) gives materially different estimates than a random split. & $|\Delta|$ time vs random, per model and input (full profile). \\
+H5 & A quarter of the training data retains $\ge$95\,\% of the macro-F1. & Ratio of macro-F1 at fraction 0.25 and 1.0 (full profile). \\
+H6 & SHAP is applicable to the LSTM and the Transformer. & SHAP succeeds for both deep model families. \\
+H7 & Relative-time grammar improves structured tokens. & \texttt{relative} vs \texttt{base}. \\
+H8 & Burst-segment tokens improve structured tokens. & \texttt{dual} vs \texttt{base}. \\
+H9 & Adaptive ($k$-means) bins improve over quantile bins. & \texttt{full} vs \texttt{relative\_dual}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Staged experiment plan}
+A full factorial design (every variant $\times$ model $\times$ split $\times$ training fraction) would take weeks on a single workstation and would mostly re-measure uninteresting combinations. The experiments are therefore staged, so that each question is answered by the smallest set of runs that isolates it (Table~\ref{tab:stages}). Stage~A screens the six transcription variants with the three models that read them and selects one variant per model on the validation set; all later stages use only the selected variant. Ablations are run on the configuration they concern (the LSTM on structured tokens), and protocol checks are run on the primary configurations only. Two nested profiles share the same run directories; this report is generated from profile \texttt{\ExperimentProfile} with \CompletedRuns{} completed runs.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Staged experiment plan. Primary configurations: every model family on the transcription, the structured tokens and the time series (12 configurations).}
+\label{tab:stages}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lp{0.33\textwidth}p{0.22\textwidth}p{0.22\textwidth}l}
+\toprule
+Stage & Runs & fast & full & Answers \\
+\midrule
+A Screening & LSTM on structured tokens with 4 imbalance settings, selection by validation macro-F1; then LogReg, LightGBM, LSTM on all 6 transcription variants, variant selection by validation macro-F1 & 22 & 22 & RQ1, RQ2, H1, H3 \\
+B Main comparison & remaining primary configurations with the selected variant and imbalance handling & 9 & 9 & RQ3, H2 \\
+C Ablations & LSTM on structured tokens: 4 further token schemes; truncation (full) & 4 & 7 & H7--H9 \\
+D Seeds & 2 additional seeds & 2 key configurations & all 12 primary & noise thresholds $\varepsilon$ \\
+E Protocol checks & time-ordered split and 25\,\% training data for the primary configurations; training without cap; open-set and hierarchical LightGBM & -- & full & H4, H5, cap cost \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Data Science methodology}
+\label{sec:ds-methodology}
+The project follows the CRISP-DM process model, iterated several times: the audit of Section~\ref{sec:corrections} sent the project back from evaluation to data preparation more than once (Table~\ref{tab:crisp}). The experiment design follows three principles. First, every design choice (transcription variant, imbalance handling) is selected on a validation split that all models share, and the test split is used only for reporting. Second, every hypothesis is stated before the experiments and decided against a measured run-to-run noise threshold (Section~\ref{sec:hypotheses}). Third, the experiments are staged so that each question is answered by the smallest set of runs that isolates it (Section~\ref{sec:design}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{CRISP-DM phases and where they are addressed in this project.}
+\label{tab:crisp}
+\begin{tabular}{lp{0.68\textwidth}}
+\toprule
+Phase & Realisation \\
+\midrule
+Business understanding & Attack detection on encrypted traffic, where only packet sizes, directions and timing are observable; research questions and hypotheses (Sections~\ref{sec:intro}, \ref{sec:hypotheses}). \\
+Data understanding & CIC-IDS2017 full week, class and flow-length distributions, labelling schedule and its errors (Sections~\ref{sec:data}, \ref{sec:label-noise}). \\
+Data preparation & Flow construction, labelling with versioned rules, three representations, training-only fitting of all encoders (Section~\ref{sec:representations}). \\
+Modelling & Logistic Regression, LightGBM (flat and hierarchical), LSTM, Transformer; imbalance handling selected on validation (Section~\ref{sec:design}). \\
+Evaluation & Macro-F1 with seed-based noise thresholds, operating points, time-ordered split, open-set check, error analysis and explanations (Sections~\ref{sec:results}--\ref{sec:xai}). \\
+Deployment & A resumable, versioned pipeline that reproduces every number of this report with one command (Section~\ref{sec:reproducibility}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility}
+\label{sec:reproducibility}
+Seeds are fixed for all random number generators, including data-loader workers, and deterministic GPU kernels are requested. Every run directory stores its configuration, metrics and test predictions with probabilities and the dataset row of each flow; the primary runs additionally store their explanations. Runs are resumable individually: complete runs are skipped, and runs that lack only explanations are completed from the saved model without retraining. The preprocessing is stamped with a fingerprint of the labelling rules, and every run records the protocol version it was trained with, so a change of labels or protocol invalidates exactly the affected results. The software environment is a conda environment (\texttt{idps}); a single script runs the whole study from the packet data to this PDF, and a second script estimates its runtime in advance.
+
+%==================================================================================================
+\section{Methodological Corrections}
+\label{sec:corrections}
+The proposal asks to search the experimental setup for methodological errors. Eleven were found in the project's initial notebook implementation and in early versions of the pipeline and were corrected: nine before the experiments reported here and two (E10, E11) while analysing the first full runs. E1, E10 and E11 each change the conclusions on their own (Section~\ref{sec:discussion}).
+
+\begin{enumerate}[label=\textbf{E\arabic*}]
+  \item \textbf{Double imbalance correction.} The deep models combined a sampler that draws class-balanced mini-batches with a loss weighted by inverse class frequency. The loss weights then scale the already balanced batches a second time, so the rarest classes weigh up to three orders of magnitude more than Normal. The effect was visible in the first runs: almost every attack was detected, but a large share of Normal flows was flagged as well. The deep models now use at most one mechanism, and which one (or none) is selected on the validation set; the combination is kept as an arm of the imbalance comparison (Table~\ref{tab:imbalance-ablation}).
+  \item \textbf{Replicates read as variant effects.} Deep runs on structured tokens were filed under each of the six transcription variants, although structured tokens are computed from the raw packets and ignore the transcription. The six runs per model were therefore repeated runs of one configuration, and their differences said nothing about gap encodings. Table~\ref{tab:replicate-variance} shows their spread, i.e.\ pure run-to-run variation; the experiments now use repeated seeds to quantify this noise explicitly (stage~D). The LSTM on the transcription itself, the setting the proposal asks about, had not been trained in these runs; it now is.
+  \item \textbf{Test rows in the feature vocabulary.} The symbol and bigram vocabulary of the tabular transcription features was selected on all flows before the split. It is now selected on training flows only. The effect is small (the selected symbol sets were identical and at most one bigram differed), but the protocol no longer depends on it.
+  \item \textbf{Calibration fitted on the evaluation data.} Temperature scaling was fitted and evaluated on the same test predictions. It is now fitted on one half and evaluated on the other.
+  \item \textbf{In-distribution scores labelled as generalisation.} Per-day scores of a model trained on all days were reported as cross-day generalisation. They are an in-distribution breakdown, and per-day macro-F1 is degenerate on days with few classes; they are now reported as per-day false-alarm and detection rates (Figure~\ref{fig:per_day_operational}).
+  \item \textbf{Pooled and overwritten figures.} Confusion heatmaps pooled the predictions of all runs, and per-run ROC and PR figures overwrote one another. Every figure now refers to explicitly selected runs.
+  \item \textbf{Explanation samples without rare classes.} SHAP, permutation importance and counterfactuals used the first test rows, which almost never contain rare attacks. Explanation sets are now class-stratified.
+  \item \textbf{Lost results.} Each experiment invocation overwrote the shared result summary, so the baselines disappeared whenever the deep models ran last. The summary is now rebuilt from all completed runs.
+  \item \textbf{Selection on the test set.} The best transcription variant was chosen by test score, and the tabular models had no validation set at all. All models now share one validation split, which is used for every selection decision.
+  \item \textbf{A time split that removed classes.} The time-ordered split was a single cut through the whole week: the latest 10\,\% of all flows formed the test set and the 10\,\% before them the validation set. In CIC-IDS2017 this puts all PortScan flows into validation and test and leaves the test set with only two attack types (Friday's DDoS and PortScan), neither of which occurs in training. The validation set then contained no class the models could learn, so early stopping was driven by noise, and macro-F1 averaged over four classes without test flows, which bounded it near 0.1--0.3 for every model. The resulting drop of 0.4--0.8 macro-F1 against the random split measured this construction, not temporal drift. The time split is now chronological within each day and sub-label (Section~\ref{sec:design}).
+  \item \textbf{A lost attack session in the labels.} The schedule rule for the Thursday \emph{Web Attack -- Brute Force} session named the wrong victim (192.168.10.51, the Heartbleed host, instead of the web server 192.168.10.50). About 2{,}600 brute-force flows were therefore labelled Normal. Every model recognised them as web attacks with high confidence, and the evaluation counted these correct detections as false alarms: Web Attack precision was capped at about 0.3 and macro-F1 at about 0.90 for all models alike. The error became visible only because the false Web Attack alarms clustered in one hour of one day. The rule is corrected, preprocessing is versioned by a fingerprint of the labelling rules, and all results in this report were recomputed with the corrected labels.
+\end{enumerate}
+
+\asset{replicate_variance}{Replicate variance}
+\asset{noise_by_family}{Noise per model family}
+
+%==================================================================================================
+\section{Results}
+\label{sec:results}
+Every subsection follows the same pattern: what the table or figure shows and how to read it, generated observations (every number in them is computed from the run artifacts), and an interpretation. Differences are always read against the noise threshold of the compared model families (Table~\ref{tab:noise-by-family}).
+
+\subsection{Overall comparison}
+\label{sec:res-overall}
+Table~\ref{tab:main-comparison} and Figure~\ref{fig:main_comparison} compare the twelve primary runs: four model families on three representations. Panel~(a) of the figure shows macro-F1 with the spread over seeds as error bars, so differences can be read against run-to-run noise directly. Panel~(b) looks at the same runs as binary detectors (any attack versus Normal). Each curve traces the trade-off between the share of Normal flows that raise an alarm (false-alarm rate, FAR, logarithmic axis) and the share of attack flows that are caught (detection rate, DR) when the alarm threshold on $1-P(\text{Normal})$ is varied; the marker is the operating point of the default arg-max decision. Curves further to the upper left are better, and the horizontal distance between two curves at a fixed DR is the factor by which one detector raises more false alarms than the other.
+
+\asset{main_comparison}{Main comparison}
+\figasset{main_comparison}{1.0}{Primary runs. (a) Test macro-F1 per model family and representation (mean $\pm$ standard deviation over seeds). (b) Attack-versus-Normal ROC curves on a logarithmic false-alarm axis; colour: representation, line style: model family; markers: default (arg-max) decision. Dotted vertical lines: 0.1\,\% and 1\,\% false alarms.}
+\findings{main}
+
+\paragraph{Interpretation.} Three groups separate clearly in panel~(a). The six deep configurations lie within about 0.006 macro-F1 of each other (0.971--0.977), LightGBM with its flat, class-weighted objective follows 0.02--0.03 lower (a gap that a hierarchical objective closes, Section~\ref{sec:res-hierarchical}), and Logistic Regression is far behind and strongly representation-dependent. For the sequence models the representation hardly matters: an LSTM or Transformer reaches the same score whether it reads the transcription as characters, structured packet tokens or the raw numbers. Representation matters for the models that only see fixed summary features. Logistic Regression gains 0.15 macro-F1 from the raw time-series statistics to the structured-token statistics, because the token fields (share of packets per size bin, per gap bin, per direction transition) are already a linearly usable description of a flow, whereas moments and quantiles of raw sizes and gaps are not.
+
+Panel~(b) adds a nuance that macro-F1 hides. As binary detectors, all non-linear models are close, and LightGBM on time-series features has the best curve in the strict regime (the lowest false-alarm rate at 95\,\% and 99\,\% detection and the highest detection rate at 0.1\,\% false alarms, Table~\ref{tab:operational}). The deep models' lead in macro-F1 therefore does not come from a better ranking of attack versus benign flows but from where the decision falls: the flat, class-weighted baselines assign too many benign flows to small attack classes, which a hierarchical objective corrects (Section~\ref{sec:res-hierarchical}). All default operating points sit at about 1--5\,\% false alarms, the main operational weakness, which Section~\ref{sec:label-noise} traces back to a large extent to the labels.
+
+\subsection{Transcription variants}
+\label{sec:res-variants}
+Table~\ref{tab:time-encoding} isolates the effect of the symbolisation: within each column only the transcription changes; split, model and training budget are fixed. The last row gives the spread across variants, which must be compared with the noise threshold of the model before reading a ranking into the column. The asterisk marks the variant chosen on the validation set.
+
+\asset{time_encoding_comparison}{Transcription variants}
+\findings{variants}
+
+\paragraph{Interpretation.} The symbolisation matters a great deal for the models that see only symbol statistics and very little for the LSTM, and the two baselines react in opposite directions. Logistic Regression is best with gap deciles (V5): decile symbols are equally frequent by construction, so their frequency features are well scaled for a linear model. LightGBM is worst with exactly that variant: deciles discard the fine resolution of short gaps that trees can exploit, and LightGBM prefers the binary digit encoding (V4), which spends the most symbols on gaps and resolves their order of magnitude. Uniform size bins (V6) are the worst variant for the linear model and the LSTM. Payload sizes are concentrated at small values, so uniform bins over the whole range merge most packets into one or two symbols. This loss of size information matters more than any choice of gap encoding, consistent with the attributions in Section~\ref{sec:xai}, where size symbols dominate. For the LSTM all variants lie within 0.015, and the validation-selected V4 is within noise of the test-best V3: an LSTM learns its own segmentation of the character stream, so the alphabet is a minor design choice. Distribution-aware gap symbols (H1) are therefore not a general improvement. They help the linear baseline, hurt the tree model and are neutral for the LSTM.
+
+\subsection{Structured tokens}
+\label{sec:res-structured}
+The comparison of structured tokens with the transcription (H2) is contained in Table~\ref{tab:main-comparison} for all four model families. Table~\ref{tab:scheme-ablation} isolates the components of the structured tokens: starting from the composite packet token (\texttt{base}), it adds the relative-time grammar, the burst-segment stream, both, and finally adaptive bin edges, each time with the LSTM and otherwise identical settings. Table~\ref{tab:truncation-ablation} in the appendix varies which 128 tokens of long flows are kept.
+
+\asset{structured_scheme_ablation}{Token-scheme ablation}
+\findings{schemes}
+
+\paragraph{Interpretation.} Structured tokens are a better input than the transcription only for the linear baseline (+0.056 macro-F1). For LightGBM they are worse: the 181 token-statistics features are less informative for trees than the transcription statistics or the raw summary statistics. For the deep models they are equivalent (Transformer) or marginally worse at the noise threshold (LSTM, $-0.006$). Within the structured tokens, none of the proposed refinements is measurable: \texttt{base}, \texttt{relative}, \texttt{dual}, \texttt{relative\_dual} and \texttt{full} lie within 0.005 of each other, as do the truncation strategies (fewer than 1\,\% of all flows exceed 128 packets, so truncation rarely applies). The composite packet token already encodes the direction, payload-size bin and gap bin of every packet. Additional context in the token (gap trend, direction transition, burst segments) is information that a recurrent or attention model derives from the sequence itself. Structured tokens are nevertheless the more practical representation: a packet is one token instead of three to five characters, so sequences are shorter, and every token is interpretable on its own (Section~\ref{sec:xai}).
+
+\subsection{Class imbalance}
+\label{sec:res-imbalance}
+Table~\ref{tab:imbalance-ablation} compares the four imbalance settings for the LSTM on structured tokens, the comparison that selects the setting used by all deep models. Beyond macro-F1, the false-alarm rate and the recall of the hardest attack class show what each setting trades: rebalancing raises minority recall, and over-correcting it turns Normal traffic into false alarms.
+
+\asset{imbalance_ablation}{Imbalance ablation}
+\findings{imbalance}
+
+\paragraph{Interpretation.} The answer to the proposal's question on imbalance is clear: no explicit rebalancing is best. Under the per-class training cap the ratio between Normal and the smallest class falls from about 3{,}200:1 to about 420:1, and every rare class is still learned with almost perfect recall (Section~\ref{sec:errors}). Rebalancing therefore buys almost no recall. It costs precision instead, because it shifts the decision boundary into the Normal class. The weighted sampler is worse than the weighted loss, presumably because it repeats the few rare-class flows many times per epoch, which invites over-fitting. Combining both, the initial default of the pipeline, is by far the worst setting: the false-alarm rate rises ninefold to 14\,\%. Imbalance in this dataset is better handled by removing redundant majority data (the cap) than by re-weighting the remaining data.
+
+\subsection{Training objective of the baselines}
+\label{sec:res-hierarchical}
+The baselines use balanced class weights in a single seven-class model. Table~\ref{tab:hierarchical-objective-ablation} replaces this flat objective for LightGBM by a hierarchical one: a binary model first decides attack versus Normal, and a second model, trained on attack flows only, assigns the attack type. Both stages keep balanced class weights, but the first stage only balances two classes of similar size, so Normal is no longer down-weighted against the rare attack classes. The table reports macro-F1, the binary false-alarm and detection rates, and precision and recall of the two classes most affected by the class weights.
+
+\asset{hierarchical_objective_ablation}{Hierarchical objective}
+\findings{hierarchical}
+
+\paragraph{Interpretation.} The hierarchical objective is the largest single improvement found for any configuration: +0.021 and +0.023 macro-F1, about four times the noise threshold. The gain comes almost entirely from precision. With the flat objective, balanced weights make a Normal flow count several hundred times less than a Botnet flow, so LightGBM pushes ambiguous benign flows into the small attack classes; Infiltration precision is only 0.67--0.76. The binary first stage removes this pressure: false alarms roughly halve and Infiltration precision rises to 0.96, at the cost of about 0.4 points of detection rate. Hierarchical LightGBM on time-series features reaches 0.979 macro-F1, statistically indistinguishable from the best deep model (0.977). This is the lesson of Section~\ref{sec:res-imbalance} seen from the baseline side: heavy rebalancing against the Normal class is the main source of false alarms. It also qualifies the comparison of Section~\ref{sec:res-overall}: the lead of the sequence models over LightGBM is not a property of sequence modelling but of the flat, class-weighted objective of the baselines. The deep models were not trained hierarchically, so whether they would gain similarly remains open; the hierarchical runs are single-seed and are judged against the noise of the corresponding flat configuration.
+
+\subsection{Robustness of the estimates: split, training size and cap}
+\label{sec:res-split}
+A random split lets near-identical flows of the same attack session appear in training and test. Table~\ref{tab:split-comparison} trains every primary configuration a second time on the earliest flows of each attack session and benign day and tests on the latest ones (H4). Table~\ref{tab:train-fraction} repeats the primary configurations with a quarter of the training data (H5), and Table~\ref{tab:cap-check} trains two configurations without the per-class cap.
+
+\asset{split_comparison}{Time-ordered split}
+\asset{train_fraction_sensitivity}{Training-fraction sensitivity}
+\asset{cap_check}{Training-cap check}
+\findings{split}
+
+\paragraph{Interpretation.} All six deep configurations lose about 0.02 macro-F1 when tested on the end of each session instead of on random flows. The loss exceeds the noise threshold in every case but is small: the sequence models partly memorise session-specific detail, yet what they learn transfers to later traffic of the same attack. The baselines show no consistent direction (between $-0.045$ and $+0.036$), so the random split is not systematically optimistic for them. Under the time-ordered split the false-alarm rates fall for most models, because the latest benign flows of each day are easier than a random sample of the day. The gap between the deep models and LightGBM shrinks under the time-ordered split (to 0.952--0.957 against 0.945--0.953), while Logistic Regression remains far behind.
+
+The training data are highly redundant. A quarter of the capped training set retains 96--100\,\% of the macro-F1 of every configuration, and lifting the cap altogether changes macro-F1 by less than 0.01. Lifting the cap does lower the LSTM's false-alarm rate (from 1.6\,\% to 1.1\,\%): the additional data are mostly benign, and they sharpen the boundary of the Normal class. More benign data is therefore the cheapest lever on false alarms.
+
+\subsection{Unseen attacks}
+\label{sec:res-open-set}
+Table~\ref{tab:open-set-summary} removes the Web Attack class from training and validation, so the models meet it for the first time in the test set. It asks two questions: does the classifier still raise an alarm (by assigning another attack class), and is it uncertain enough on these flows that deferring low-confidence predictions would catch them?
+
+\asset{open_set_summary}{Open-set check}
+\findings{open_set}
+
+\paragraph{Interpretation.} A closed-set classifier is not an anomaly detector. About half of the unseen web attacks are still flagged, but as the wrong attack type, mostly port scans. The other half pass as Normal, and low confidence separates unseen from known traffic only moderately. The high scores of Table~\ref{tab:main-comparison} therefore describe the detection of known attack types. Detecting new ones would need an explicit novelty score or an anomaly-detection component.
+
+\subsection{Operating points and reliability}
+\label{sec:res-reliability}
+Table~\ref{tab:operational} summarises how well the scores of the primary runs can be used to set thresholds. The binary columns answer the operator's questions directly: how many false alarms must be accepted to catch 95\,\% or 99\,\% of the attack flows, and how many attacks are caught if only one in a thousand benign flows may raise an alarm. The expected calibration error (ECE) measures how far the predicted confidence deviates from the observed accuracy. Figures~\ref{fig:curves_best_overall} and~\ref{fig:curves_best_deep} show per-class curves of the best overall and the best deep run: one-vs-rest ROC curves per class, precision--recall curves (which, unlike ROC, expose the effect of class size on precision), and a reliability diagram in which a calibrated model follows the diagonal.
+
+\asset{operational_summary}{Reliability summary}
+\findings{reliability}
+\figasset{curves_best_overall}{1.0}{Best primary run: one-vs-rest ROC per class (false-positive axis in symlog scale), precision--recall per class and reliability diagram (accuracy per confidence bin; diagonal = perfect calibration).}
+\figasset{curves_best_deep}{1.0}{Best deep primary run: one-vs-rest ROC, precision--recall and reliability curves.}
+
+\paragraph{Interpretation.} Threshold-free metrics are close to perfect for every non-linear model (binary AUC $\geq 0.996$). They are uninformative here, because they average over the whole false-alarm range, most of which no operator would accept. The strict regime separates the models: at 0.1\,\% false alarms, the best detector (LightGBM on time series) catches 71\,\% of the attack flows and the weakest only a third. The per-class curves locate the problem. Every attack class except Infiltration reaches full recall at a false-positive rate below $10^{-2}$, while the Infiltration curve flattens at about 90\,\% recall and its precision collapses beyond that point. This is the infiltration labelling ambiguity of Section~\ref{sec:data}, which no threshold can resolve. The deep models are well calibrated where it matters. Almost all their predictions fall in the highest confidence bin, where accuracy matches confidence, and below it they are under-confident. Deferring the least confident fifth of their predictions therefore yields 99.1--99.6\,\% accuracy on the rest. The class-weighted baselines are clearly less well calibrated and profit from temperature scaling.
+
+%==================================================================================================
+\section{Error Analysis}
+\label{sec:errors}
+Aggregate scores hide where models fail. This section looks at errors by class, by sub-label and by day, at the flows behind the errors, and at errors that are in fact label problems; Section~\ref{sec:xai} then asks which inputs drive them.
+
+\subsection{Classes and confusions}
+Figure~\ref{fig:per_class_f1_primary} shows the F1 score of every class (rows) for every primary run (columns). Reading a row shows whether a class is hard for all models (a property of the data) or only for some (a property of the model or representation); reading a column shows the weak spots of one configuration. Figure~\ref{fig:confusion_grid_primary} shows where the errors go: each row is normalised to the true class, so the diagonal is the recall of that class, the Normal row holds the false alarms per attack class and the Normal column the missed attacks.
+
+\figasset{per_class_f1_primary}{0.95}{Per-class F1 of the primary runs.}
+\findings{per_class}
+\figasset{confusion_grid_primary}{1.0}{Row-normalised confusion matrices of the primary runs. The diagonal is per-class recall; the Normal row shows false alarms, the Normal column missed attacks.}
+\findings{confusion}
+
+\paragraph{Interpretation.} The two figures separate two kinds of difficulty. Botnet and Web Attack are hard only for the weaker models. Their recall is perfect everywhere, but a linear model assigns 150--250 benign flows to the 74-flow Botnet class, and because the class is so small this reduces its precision to about 0.3; the deep models make almost no such errors. Infiltration is hard for every model in the same way: 6--10\,\% of its flows are predicted Normal, in all twelve confusion matrices, regardless of model or representation. An error that is invariant to the learner points to the data, and Section~\ref{sec:outcomes} confirms it. Confusions between attack classes are practically absent. Every model knows what kind of attack it sees; the hard decision is attack versus benign.
+
+\subsection{Sub-labels}
+The models predict the seven coarse classes, but each class groups different tools and scenarios. Figure~\ref{fig:sublabel_accuracy_by_run} shows, for every true sub-label, how often the coarse class is predicted correctly; sub-labels with few test flows (support in brackets) carry large uncertainty.
+
+\figasset{sublabel_accuracy_by_run}{1.0}{Coarse-label accuracy per true sub-label for each primary run (test support in brackets).}
+\findings{sublabel}
+
+\paragraph{Interpretation.} Most sub-labels are recognised almost perfectly, including the restored web brute-force session (E11). The failures concern minority scenarios inside a class. The \emph{Cool disk} infiltration (6 test flows) is a different exploit from the dominant Dropbox/port-scan scenario, and the models have too few examples of it. The \emph{PortScan -- Firewall on} scan (39 flows) produces different responses from the dominant firewall-off scan. DoS GoldenEye is missed only by the linear models on the transcription and the time series, which separate the DoS tools by their dominant Hulk-like signature. Coarse labels thus hide heterogeneous sub-populations, and a classifier is only as good on them as their share of the training data allows.
+
+\subsection{Days}
+Figure~\ref{fig:per_day_operational} breaks the random-split test set down by capture day. The models were trained on all days, so this is not a transfer experiment; it shows on which days false alarms and missed attacks concentrate.
+
+\figasset{per_day_operational}{1.0}{False-alarm and detection rate per capture day of the random-split test set (Monday contains no attacks). Colour scales are adjusted to the observed range of each metric.}
+\findings{per_day}
+
+\paragraph{Interpretation.} False alarms are not spread evenly over the week. They peak on Wednesday, the DoS day, for every model, and they are lowest on Friday and on the purely benign Monday. That every model shows the same day ordering suggests a property of the data rather than of the models; Section~\ref{sec:label-noise} identifies it. Thursday's lower detection rate is the infiltration scenario.
+
+\subsection{What true positives, false positives and false negatives look like}
+\label{sec:outcomes}
+To study the errors of the LSTM directly, every test prediction is linked back to its flow, and the flows are grouped by detection outcome, with attacks as the positive class. The study uses the best primary LSTM on a token input. Table~\ref{tab:outcome-profiles} profiles each group with the quantities a transcription can encode: flow length, payload sizes and inter-arrival times within the flow, plus the share of packets sent by the initiator. Figure~\ref{fig:outcome_examples} shows example flows of each group (the most confident errors for FP and FN, random flows for TN and TP) and the median shape of all sampled flows of the group. Table~\ref{tab:outcome-examples} lists the most confident errors together with their transcription.
+
+\asset{outcome_profiles}{Outcome profiles}
+\figasset{outcome_examples}{1.0}{Example test flows per detection outcome of the studied LSTM run. Top: signed TCP payload size per packet (positive: sent by the flow initiator); middle: inter-arrival time within the flow; bottom: median signed payload per packet position over all sampled flows of the group (interquartile range shaded). FP and FN columns show the most confident errors, TN and TP columns random flows.}
+\asset{outcome_examples}{Most confident errors}
+\findings{outcomes}
+
+\paragraph{Interpretation.} The figure makes the two error types tangible. True negatives are tiny: half of the benign flows are a two-packet exchange without payload. True positives are short, regular and fast: brute-force logins, scans and DoS requests with sub-millisecond gaps. The most confidently missed attacks are the opposite: long flows in which the responder sends full-size segments of about 1.4\,kB at a steady rhythm, the signature of a download. Almost all missed attacks belong to the \emph{Dropbox download (Portscan + Nmap)} sub-label, and they are slow (median gap 31\,ms against 0.02\,ms for detected infiltration flows). These are the compromised host's ordinary transfers, which the host-based labelling rule marks as attack. They are benign in behaviour, so the LSTM's "errors" on them are correct readings of the traffic. The false positives point the other way: most are predicted as DoS, and their median shape (a request followed by a large burst from the responder) resembles the HTTP exchanges of the DoS tools. Section~\ref{sec:label-noise} shows that a large share of them is in fact attack traffic.
+
+\subsection{False alarms that are not false}
+\label{sec:label-noise}
+Labels in CIC-IDS2017 come from a published schedule of attack windows and addresses. Traffic from an attacker address outside the documented windows is therefore labelled Normal, even if it is part of the attack. Table~\ref{tab:label-noise-days} counts such flows per day, and Table~\ref{tab:label-noise-far} splits the false alarms of every primary run accordingly. The attacker endpoints are recovered by linking every test flow back to its addresses in the flow table.
+
+\asset{label_noise_by_day}{Label noise per day}
+\asset{label_noise_far}{False alarms with attacker endpoint}
+\findings{label_noise}
+
+\paragraph{Interpretation.} Wednesday's excess of false alarms is mostly a labelling artefact. Between the documented DoS Hulk and DoS GoldenEye windows, the attacker kept sending thousands of requests to the victim web server, which the schedule labels Normal. The models flag most of these flows; they detect the attack better than the labels describe it. On traffic between benign hosts, the false-alarm rate of the best model is 0.7\,\% instead of 1.1\,\%, and for the deep models about a third of all reported false alarms disappear. Together with the host-based infiltration rule (Section~\ref{sec:outcomes}) and the lost web brute-force session (E11), this shows that the remaining errors of the strong models are dominated by the labels, not by the models. Results on CIC-IDS2017 above about 0.97 macro-F1 should be read with this ceiling in mind.
+
+%==================================================================================================
+\section{Explainability}
+\label{sec:xai}
+\subsection{Methods}
+SHAP is computed for every model family with the estimator that suits it: LinearExplainer for Logistic Regression, TreeExplainer for LightGBM, and GradientExplainer (expected gradients) for the deep models. For token models, SHAP is computed on the embedding layer and summed over embedding dimensions to obtain one value per token position; per-token importance averages these values over all occurrences of a token. Each model is also explained by an independent method: permutation importance for the baselines, occlusion of input channels for deep time-series models, and occlusion of 8-token windows for token models. Counterfactual edits search for the smallest masked token span that changes a token model's prediction. Explanations are computed for the primary runs. Explanation sets are class-stratified samples of the test split (512 flows for SHAP, 256 for the other methods), and per-flow attributions are stored, so explanations can be split by outcome.
+
+\paragraph{Limitations.} Attributions describe the model, not causal properties of the traffic. Embedding-level SHAP depends on the background sample, and token importances are averages over contexts. Class-stratified sampling covers the rare attack classes but contains only about 75 Normal flows, so it holds few false positives and false negatives per run.
+
+\subsection{Global attributions}
+Figure~\ref{fig:shap_global_primary} ranks, for every primary run, the inputs with the largest mean absolute SHAP value over the explanation sample; each row is a model family and each column a representation, so a row compares what one model uses across representations and a column compares models on the same input. The scales differ between panels (log-odds for the baselines, logits for the deep models), so the panels are compared by the ranking and concentration of attributions, not by absolute values. In the transcription panels, a letter is a payload-size symbol (upper case: sent by the initiator; \texttt{a}/\texttt{A}: no payload); a structured token lists direction (\texttt{DP}/\texttt{DN}), size bin (\texttt{S}), gap bins (\texttt{G}, \texttt{GD}, \texttt{DG}), burst flag (\texttt{B}) and the relative-time tags; the structured-token features of the baselines (\texttt{field\_\ldots}) are the shares of packets with one token field value.
+
+\figasset{shap_global_primary}{1.0}{Mean absolute SHAP value of the top features or tokens of each primary run. Rows: model families; columns: representations. Tabular models: engineered features; deep time-series models: input channels; deep token models: tokens. Scales differ between panels.}
+\findings{shap}
+
+\paragraph{Interpretation.} On the symbolic representations, the models rely mainly on payload size and direction. The linear model on the transcription weighs the share of empty responder packets (\texttt{a}) and the symbol entropy; LightGBM on structured tokens uses the shares of the small size bins; and both token LSTMs are driven by specific payload sizes: size letters \texttt{l}/\texttt{L} (63--89-byte messages in either direction, typical of login prompts and short protocol replies) and \texttt{U}, \texttt{W}, \texttt{Y}, \texttt{Z} (full-size and offloaded segments), and structured tokens of small responder packets (\texttt{DN|S2|\ldots}). The linear model on structured tokens weighs direction transitions (\texttt{TRNN}, \texttt{TRPP}: consecutive packets in the same direction) together with size bins. On the time-series input, timing is used substantially: the gap channel is the top input of both deep models, and summed over all features of a channel, gaps carry 38--51\,\% of the mean absolute SHAP value for every model family (Logistic Regression 39\,\%, LightGBM 51\,\%, LSTM 46\,\%, Transformer 38\,\%). Timing is therefore informative, but the sequence models reach the same macro-F1 from the coarse gap symbols of the transcription as from the exact gaps (Section~\ref{sec:res-overall}), so the timing information they use is already contained in a coarse encoding. This explains the results of Sections~\ref{sec:res-variants} and~\ref{sec:res-structured}. Refining the encoding of inter-arrival times, the main suggestion of the proposal, can only move results a little when the decisive information is in sizes and directions and coarse symbols already capture the useful part of the timing. It also explains why uniform size bins (V6) are the weakest alphabet for the linear model and the LSTM.
+
+\subsection{True positives, false positives and false negatives}
+Table~\ref{tab:shap-outcome} splits the attributions by detection outcome, with attacks as the positive class, complementing the flow profiles of Section~\ref{sec:outcomes}. Features that dominate false positives but not true positives point to benign traffic that resembles attacks; features that dominate false negatives point to attacks that resemble benign traffic.
+
+\asset{shap_by_outcome}{SHAP by outcome}
+\findings{shap_outcome}
+
+\paragraph{Interpretation.} For the missed attacks, the deep token models attend to burst-segment tokens and to tokens with large gaps (\texttt{G18}, \texttt{G19}), i.e.\ to the slow, bulky shape of the download flows identified in Section~\ref{sec:outcomes}, and the time-series models to the gap channel. Both views agree that the missed attacks are slow, benign-looking transfers. The class-stratified explanation sample contains too few false positives to characterise them by attribution; the flow-level analysis of Section~\ref{sec:label-noise} is the more reliable account of the false alarms.
+
+\subsection{Consistency and counterfactuals}
+An explanation is more credible if an independent method ranks the same inputs highly. Table~\ref{tab:xai-consistency} compares SHAP with the second method of each run (top-$k$ overlap, Jaccard index), and Table~\ref{tab:counterfactual} reports how easily the token models' predictions can be flipped by masking tokens.
+
+\asset{xai_consistency}{Explanation consistency}
+\asset{counterfactual_summary}{Counterfactual edits}
+\findings{consistency}
+
+\paragraph{Interpretation.} Explanations of the tabular baselines are reasonably stable: SHAP and permutation importance share the top feature in most runs. Explanations of the token models are not. SHAP attributes single tokens in context, occlusion removes windows of eight tokens, and the two methods rarely agree on the most important tokens. Moreover, masking one or two tokens changes the prediction for most explained flows. Both observations show that token-level explanations of sequence models are local and method-dependent. SHAP is \emph{applicable} to LSTM and Transformer (H6), and its aggregate picture (sizes before timing) agrees with the tabular models, but single-token attributions should not be read as stable rules.
+
+%==================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+\subsection{Answers to the research questions}
+\paragraph{RQ1 -- Improving the transcription.} The encoding of inter-arrival times is not the bottleneck. Distribution-aware gap deciles help a linear model, hurt a tree model and are neutral for the LSTM, and the relative-time grammar, burst segments and adaptive bins of the structured tokens are all within noise. What does matter is the size alphabet: uniform size bins lose most of the information. The most useful improvement is the move from characters to structured packet tokens. It does not raise the LSTM's score, but it makes the linear baseline 0.06 macro-F1 better than on the transcription, shortens the sequences and yields interpretable tokens.
+
+\paragraph{RQ2 -- Training the LSTM under imbalance.} Do not rebalance once redundant majority data is capped. No rebalancing beats the class-weighted loss, the weighted sampler and their combination; the combination, the initial default, is the worst setting by a wide margin (14\,\% false alarms). The baselines tell the same story: separating the attack-versus-Normal decision from the attack-type decision, so that Normal is no longer down-weighted against the rare classes, halves LightGBM's false alarms and raises its macro-F1 by 0.02.
+
+\paragraph{RQ3 -- Representations and models.} The LSTM and the Transformer reach 0.971--0.977 macro-F1 on all three representations, 0.1--0.25 above Logistic Regression and about 0.02 above LightGBM with the same flat objective. With a hierarchical objective, LightGBM on time-series features reaches 0.979 and matches the best sequence model within noise; as a binary detector at strict false-alarm budgets it is already the best model with the flat objective. A sequence model is therefore not necessary to reach the accuracy ceiling of this dataset, but it reaches it without a hand-designed objective and on every representation, including the raw transcription. The representation matters for the linear model, not for the sequence models. In contrast to Marksfeld~\cite{marksfeld2021}, where the LSTM stayed below the baselines, the sequence models here are at least on par with the strongest baseline. The settings differ too much for a direct comparison of numbers (binary versus seven classes, single days versus the full week, subsampled versus complete benign traffic), but the results of Section~\ref{sec:res-imbalance} suggest one reason: an LSTM trained without heavy rebalancing on enough benign traffic does not pay the false-alarm price of rebalancing.
+
+\paragraph{RQ4 -- Patterns of TP, FP and FN.} Detected attacks are short, fast and regular. Missed attacks are almost exclusively slow, bulky transfers of the compromised Infiltration host, which are benign in behaviour and labelled as attack by the host-based rule. False alarms concentrate on Wednesday and are predicted as DoS; a large share of them are attacker flows outside the documented attack windows. Most residual errors of the strong models are therefore label problems.
+
+\paragraph{RQ5 -- SHAP for LSTM models.} SHAP runs for all model families, and its aggregate attributions are plausible and consistent across models (payload size and direction dominate on the symbolic representations; on the time series, timing carries 38--51\,\% of the attribution). Single-token attributions of the sequence models are, however, unstable across explanation methods and sensitive to masking one or two tokens; they are useful for exploring a model, not as a faithful rule set.
+
+\paragraph{RQ6 -- Methodological errors.} Eleven errors were corrected (Section~\ref{sec:corrections}). Three would have decided the comparison on their own. The double imbalance correction alone moves the LSTM from 0.97 to 0.79 macro-F1. The wrong victim address in one labelling rule capped every model at about 0.90 macro-F1 and made Web Attack look like the hardest class. The global time cut turned a protocol check into a measurement of missing classes. Run-to-run noise ranges from 0.005 to 0.03 macro-F1 between model families (Table~\ref{tab:noise-by-family}), so single-seed differences below that size are not evidence.
+
+\asset{hypothesis_outcomes}{Hypothesis outcomes}
+
+Table~\ref{tab:hypothesis-outcomes} summarises the design hypotheses. Only two are supported: a quarter of the training data suffices (H5), and SHAP is applicable to the deep models (H6). The time-ordered split changes the estimates of all deep models in the same direction but those of the baselines in both, so H4 is only partially supported. None of the representation refinements (H1, H7--H9) and neither structured tokens in general (H2) nor imbalance-aware training (H3) improves results consistently beyond noise.
+
+\subsection{Evaluation against the project goals}
+\label{sec:goals}
+The proposal defines expected outcomes and a list of tasks rather than numerical targets. Table~\ref{tab:goals} evaluates each of them. As a quantitative success criterion, the project used the result of the preceding work~\cite{marksfeld2021}, in which the LSTM on transcriptions stayed below the baselines: the LSTM should reach at least the level of the strongest baseline, with differences judged against run-to-run noise. This criterion is met: the LSTM reaches 0.977 macro-F1, above the flat baselines and level with the best hierarchical baseline (0.979, within noise).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Expected outcomes and tasks of the proposal and how they were addressed.}
+\label{tab:goals}
+\begin{tabular}{p{0.34\textwidth}p{0.12\textwidth}p{0.46\textwidth}}
+\toprule
+Proposal item & Status & Result \\
+\midrule
+Improved transcription, better use of inter-arrival times & done & Six transcription variants incl.\ gap deciles; structured packet tokens with relative-time grammar, burst segments and adaptive bins (Sections~\ref{sec:res-variants}, \ref{sec:res-structured}). Timing refinements give no measurable gain. \\
+LSTM configured for imbalanced classes & done & Four imbalance settings compared; no rebalancing is best once majority data is capped (Section~\ref{sec:res-imbalance}). \\
+Repeat experiments, compare with numerical vectors and other ML, search for methodological errors & done & Twelve primary configurations, hierarchical LightGBM, eleven corrected errors (Sections~\ref{sec:corrections}, \ref{sec:res-overall}, \ref{sec:res-hierarchical}). \\
+Post-analysis and visual study of TP, FP and FN & done & Flow profiles, example flows, label-noise analysis (Sections~\ref{sec:outcomes}, \ref{sec:label-noise}). \\
+SHAP for understanding LSTM models & done & SHAP for all model families, consistency with independent methods (Section~\ref{sec:xai}). \\
+Complete CIC-IDS2017 used together & done & All five days, 3.0\,M flows, one model for all seven classes. \\
+Other NIDS datasets (optional) & not done & MAWI is unlabelled and was not used; evaluation on a second labelled dataset remains future work. \\
+Representation compliant with LSTM analysis & done & Structured packet tokens and transcription variants. \\
+Scripts that work out of the box & done & One-command, resumable pipeline with conda environment and runtime estimator (Section~\ref{sec:reproducibility}). \\
+Comparison with alternative techniques on different datasets & partly & Four model families and three representations, but one dataset. \\
+Project report & done & This document. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with the state of the art}
+Sharafaldin et al.~\cite{sharafaldin2018} evaluated common classifiers on the roughly 80 statistical flow features of CIC-IDS2017 and reported precision, recall and F1 of about 0.97--0.98 for the best tree-based models. The best models here reach a weighted F1 of 0.989 (LSTM on the transcription) and 0.98 for LightGBM, using only payload sizes, directions and gaps of TCP packets, i.e.\ without ports, flags or header fields. The numbers are not directly comparable (TCP only, a different flow construction and labelling, seven coarse classes), but they show that the metadata available under encryption suffices for attack classification at this level. Sequence models on packet metadata are established in encrypted-traffic classification: FS-Net~\cite{liu2019} learns from sequences of packet lengths, and nPrint~\cite{holland2021} represents packets as fixed-size bit vectors for automated learning. The finding that a tree model with a suitable objective reaches the sequence models agrees with the general observation in intrusion detection that strong tabular baselines are hard to beat. Finally, independent audits of CIC-IDS2017 found systematic labelling and flow-construction errors and showed that correcting them changes the reported detection performance~\cite{engelen2021,lanvin2022}. The label-noise analysis of Section~\ref{sec:label-noise} and correction E11 reach the same conclusion for the schedule-based labels used here: on this dataset, results above about 0.97 macro-F1 are limited by the labels rather than by the models.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{One dataset, scripted attacks.} All results come from CIC-IDS2017, where each attack is a scripted episode on a single day. The time-ordered split tests later traffic of the same sessions, not new attacks; the open-set check shows that unseen attack types are detected only partially. MAWI traffic is unlabelled and was not used.
+  \item \textbf{Label noise.} Labels come from a time-and-address schedule. The host-based Infiltration rule labels the compromised host's benign background traffic as an attack, attacker traffic outside the documented windows is labelled Normal (Section~\ref{sec:label-noise}), and E11 shows how a single wrong address removes a whole attack session. The scores above about 0.97 macro-F1 are bounded by these errors.
+  \item \textbf{Few seeds.} Three seeds per primary configuration give a rough noise estimate, not tight confidence intervals; ablations were run with one seed and are judged against the noise of their reference configuration. The smallest classes have under a hundred test flows, so their per-class scores are noisy.
+  \item \textbf{Training cap and staged design.} Normal and DoS training data are capped at \TrainCap{} flows per class, and ablations and protocol checks are run on selected configurations rather than the full grid. Effects that appear only in untested combinations would be missed.
+  \item \textbf{Transductive symbolisation.} The uniform size bins (V6) and the gap deciles (V5) are computed per day on all packets during preprocessing. This uses no labels, but it uses the distribution of the test packets.
+  \item \textbf{Coarse labels.} Models predict seven classes; sub-label results measure coarse-label correctness per sub-label, not fine-grained classification.
+  \item \textbf{Capture artefacts.} Payload sizes above the 1460-byte maximum segment size (up to about 3.6\,kB) indicate segmentation offloading in the capture. Sizes therefore describe what the capture host saw, not necessarily the packets on the wire.
+\end{itemize}
+
+%==================================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+This project built a reproducible pipeline for flow-based intrusion detection on packet metadata and used it to compare the flow2sentence transcription, a new structured packet-token representation and the raw time series, across Logistic Regression, LightGBM, LSTM and Transformer, on the complete CIC-IDS2017 week.
+
+Read as sequences, encrypted flows are highly informative. An LSTM on the transcription classifies the seven traffic classes with 0.977 macro-F1, and every sequence model on every representation lies within 0.006 of that. A gradient-boosted tree on flow statistics reaches the same level once its objective separates the attack-versus-Normal decision from the attack-type decision, so the advantage of the sequence models lies in their robustness to the representation, not in accuracy. The question of how to transcribe a flow therefore matters much less than expected. Inter-arrival-time encodings, relative-time grammar and adaptive bins do not change the result beyond run-to-run noise, because the models decide mainly by payload sizes and directions and coarse timing symbols already carry the timing information they use. What matters is how the models are trained and, above all, how they are evaluated. Explicit rebalancing hurts once redundant majority data is capped, for the LSTM (class weights, sampler) as for LightGBM (flat class weights versus a hierarchical objective). Three errors found during development (the double imbalance correction, a wrong address in the labelling rules, and a time split that removed classes) would each have changed the conclusions more than any representation choice.
+
+The remaining errors of the best models are mostly errors of the labels. Missed attacks are benign-looking transfers of a compromised host, and about a third of the false alarms of the sequence models are attack traffic outside the documented attack windows. Operationally, the models are strong detectors of known attack types with well-calibrated confidence. Their false-alarm rate of about 1\,\% is still high for a network with hundreds of thousands of benign flows per day, and they recognise only about half of an unseen attack type.
+
+\paragraph{Future work.} Relabel CIC-IDS2017 by flow content around the documented windows (or use a corrected release of the dataset) and evaluate on a second, independently labelled dataset; add a novelty score for unseen attacks; tune operating points for low false-alarm budgets; and use unlabelled MAWI traffic for self-supervised pre-training of the token models.
+
+%==================================================================================================
+\begin{thebibliography}{99}
+\bibitem{kalnay2021} A.~K\'alnay. \emph{TCP/IP communication flows into sentence-like transcriptions}. Interdisciplinary project, TU Wien, 2021. Code: \url{https://github.com/scarfaace/tu-interdiscplinary-network-flows}.
+\bibitem{marksfeld2021} A.~Marksfeld. \emph{Attack detection in transcriptions of TCP/IP communication flows with text-mining techniques}. Interdisciplinary project, TU Wien, 2021.
+\bibitem{engelen2021} G.~Engelen, V.~Rimmer, W.~Joosen. Troubleshooting an intrusion detection dataset: the CICIDS2017 case study. \emph{IEEE Security and Privacy Workshops (SPW)}, 2021.
+\bibitem{lanvin2022} M.~Lanvin, P.-F.~Gimenez, Y.~Han, F.~Majorczyk, L.~M\'e, \'E.~Totel. Errors in the CICIDS2017 dataset and the significant differences in detection performances it makes. \emph{International Conference on Risks and Security of Internet and Systems (CRiSIS)}, 2022.
+\bibitem{liu2019} C.~Liu, L.~He, G.~Xiong, Z.~Cao, Z.~Li. FS-Net: a flow sequence network for encrypted traffic classification. \emph{IEEE INFOCOM}, 2019.
+\bibitem{holland2021} J.~Holland, P.~Schmitt, N.~Feamster, P.~Mittal. New directions in automated traffic analysis. \emph{ACM Conference on Computer and Communications Security (CCS)}, 2021.
+\bibitem{imbalanced_lstm} Cross Validated. \emph{How to train an LSTM when the sequence has imbalanced classes}. \url{https://stats.stackexchange.com/questions/342170}.
+\bibitem{gritfeat_shap} GritFeat. \emph{Explainable AI (XAI): from correlation to causation -- SHAP for LSTM time-series model}. \url{https://www.gritfeat.com/explainable-aixai-from-correlation-to-causation-shap-for-lstm-time-series-model/}.
+\bibitem{ring2019} M.~Ring, S.~Wunderlich, D.~Scheuring, D.~Landes, A.~Hotho. A survey of network-based intrusion detection data sets. \emph{Computers \& Security}, 86:147--167, 2019.
+\bibitem{kakavand2015} M.~Kakavand, N.~Mustapha, A.~Mustapha, M.~T.~Abdullah. A text mining-based anomaly detection model in network security. \emph{Global Journal of Computer Science and Technology}, 2015.
+\bibitem{suhlee2016} C.~Suh-Lee, J.-Y.~Jo, Y.~Kim. Text mining for security threat detection: discovering hidden information in unstructured log messages. \emph{IEEE Conference on Communications and Network Security (CNS)}, 252--260, 2016.
+\bibitem{dionisio2019} N.~Dion\'isio, F.~Alves, P.~M.~Ferreira, A.~Bessani. Cyberthreat detection from Twitter using deep neural networks. \emph{International Joint Conference on Neural Networks (IJCNN)}, 2019.
+\bibitem{sharafaldin2018} I.~Sharafaldin, A.~H.~Lashkari, A.~A.~Ghorbani. Toward generating a new intrusion detection dataset and intrusion traffic characterization. \emph{ICISSP}, 2018.
+\bibitem{hochreiter1997} S.~Hochreiter, J.~Schmidhuber. Long short-term memory. \emph{Neural Computation}, 9(8):1735--1780, 1997.
+\bibitem{vaswani2017} A.~Vaswani et al. Attention is all you need. \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{ke2017} G.~Ke et al. LightGBM: a highly efficient gradient boosting decision tree. \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{lundberg2017} S.~M.~Lundberg, S.-I.~Lee. A unified approach to interpreting model predictions. \emph{Advances in Neural Information Processing Systems}, 2017.
+\end{thebibliography}
+
+%==================================================================================================
+\clearpage
+\appendix
+\section{Labelling Protocol}
+\label{app:labeling}
+\asset{labeling_protocol_reference}{Labelling protocol}
+\asset{labeling_schedule_reference}{Attack schedule}
+
+\section{Additional Results}
+\label{app:additional}
+\asset{deep_convergence}{Training convergence}
+\asset{truncation_ablation}{Truncation ablation}
+\asset{xai_coverage}{Explanation coverage}
+\asset{robustness_summary}{Robustness}
+\IfFileExists{tables/cv_model_selection_summary.tex}{\input{tables/cv_model_selection_summary.tex}}{}
+
+\section{All Runs}
+\label{app:all-runs}
+\asset{all_runs}{List of all runs}
+
+\end{document}

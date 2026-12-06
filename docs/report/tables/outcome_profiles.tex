@@ -1,0 +1,28 @@
+\begin{table}
+\caption{Flow profile per detection outcome for LSTM / Sentence (transcription) (test split; attack = positive). TP/FN rows: flows of the class detected correctly / predicted as Normal; FP rows: Normal flows predicted as the class. Medians over flows (up to 2000 sampled per row); initiator share and confidence are means. n counts all test flows of the row.}
+\vspace{0.35em}
+\label{tab:outcome-profiles}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrlllll}
+\toprule
+Class & Outcome & n & Packets & Mean payload [B] & Median inter-arrival [ms] & Initiator share & Confidence \\
+\midrule
+-- & TN & 234316 & 2 & 3 & 23.73 & 0.53 & 0.99 \\
+Botnet & TP & 74 & 9 & 39 & 0.51 & 0.54 & 1.00 \\
+Brute Force & TP & 1188 & 12 & 12 & 0.57 & 0.54 & 0.99 \\
+Brute Force & FN & 1 & 6 & 8 & 0.33 & 0.67 & 0.60 \\
+Brute Force & FP & 53 & 55 & 86 & 0.73 & 0.44 & 0.95 \\
+DoS / DDoS & TP & 38402 & 12 & 833 & 0.16 & 0.67 & 0.99 \\
+DoS / DDoS & FN & 38 & 2 & 0 & 0.54 & 0.72 & 0.70 \\
+DoS / DDoS & FP & 1970 & 1 & 6 & 0.15 & 0.85 & 0.93 \\
+Infiltration & TP & 6498 & 4 & 4 & 0.02 & 0.72 & 0.99 \\
+Infiltration & FN & 659 & 2 & 6 & 31.06 & 0.52 & 0.87 \\
+Infiltration & FP & 373 & 2 & 2 & 0.00 & 0.82 & 0.86 \\
+PortScan & TP & 16004 & 2 & 3 & 0.05 & 0.50 & 1.00 \\
+PortScan & FP & 116 & 2 & 4 & 0.05 & 0.50 & 0.99 \\
+Web Attack & TP & 402 & 3 & 0 & 0.44 & 0.66 & 0.96 \\
+Web Attack & FP & 6 & 3 & 0 & 0.48 & 0.64 & 0.82 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

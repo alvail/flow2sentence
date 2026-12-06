@@ -1,0 +1,6 @@
+Scheme,Description,LSTM,LightGBM,LogReg,Transformer
+base,"quantile bins, packet tokens only",0.9689102626683362,,,
+relative,base + relative-time grammar,0.9686790174151027,,,
+dual,base + dual-stream segment tokens,0.9679261150867967,,,
+relative_dual,relative grammar + dual stream (quantile bins),0.9666399572026316,,,
+full,relative grammar + dual stream (k-means bins),0.971207522122432,,,0.9739128261159896

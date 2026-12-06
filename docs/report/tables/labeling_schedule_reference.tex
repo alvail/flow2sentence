@@ -1,0 +1,30 @@
+\begin{table}
+\caption{Attack-window label map used for transfer to flows (base and +3h shifted windows).}
+\vspace{0.35em}
+\label{tab:labeling-schedule-reference}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{rlllllllll}
+\toprule
+rule\_id & label & sublabel & attacker & victim & endpoint\_mode & window\_start\_base & window\_end\_base & window\_start\_shifted & window\_end\_shifted \\
+\midrule
+1 & Brute Force & FTP-Patator & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-04 09:20:00 & 2017-07-04 10:20:00 & 2017-07-04 12:20:00 & 2017-07-04 13:20:00 \\
+2 & Brute Force & SSH-Patator & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-04 14:00:00 & 2017-07-04 15:00:00 & 2017-07-04 17:00:00 & 2017-07-04 18:00:00 \\
+3 & DoS / DDoS & DoS slowloris & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-05 09:47:00 & 2017-07-05 10:10:00 & 2017-07-05 12:47:00 & 2017-07-05 13:10:00 \\
+4 & DoS / DDoS & DoS Slowhttptest & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-05 10:14:00 & 2017-07-05 10:35:00 & 2017-07-05 13:14:00 & 2017-07-05 13:35:00 \\
+5 & DoS / DDoS & DoS Hulk & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-05 10:43:00 & 2017-07-05 11:00:00 & 2017-07-05 13:43:00 & 2017-07-05 14:00:00 \\
+6 & DoS / DDoS & DoS GoldenEye & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-05 11:10:00 & 2017-07-05 11:23:00 & 2017-07-05 14:10:00 & 2017-07-05 14:23:00 \\
+7 & DoS / DDoS & Heartbleed & 172.16.0.1 & 192.168.10.51 & attacker\_victim\_pair & 2017-07-05 15:12:00 & 2017-07-05 15:32:00 & 2017-07-05 18:12:00 & 2017-07-05 18:32:00 \\
+8 & Web Attack & Brute Force & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-06 09:20:00 & 2017-07-06 10:00:00 & 2017-07-06 12:20:00 & 2017-07-06 13:00:00 \\
+9 & Web Attack & XSS & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-06 10:15:00 & 2017-07-06 10:35:00 & 2017-07-06 13:15:00 & 2017-07-06 13:35:00 \\
+10 & Web Attack & Sql Injection & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-06 10:40:00 & 2017-07-06 10:42:00 & 2017-07-06 13:40:00 & 2017-07-06 13:42:00 \\
+11 & Infiltration & Dropbox download & 172.16.0.1 & 192.168.10.8 & attacker\_victim\_pair & 2017-07-06 14:17:00 & 2017-07-06 14:37:00 & 2017-07-06 17:17:00 & 2017-07-06 17:37:00 \\
+12 & Infiltration & Cool disk & 205.174.165.73 & 192.168.10.25 & attacker\_victim\_pair & 2017-07-06 14:51:00 & 2017-07-06 15:05:00 & 2017-07-06 17:51:00 & 2017-07-06 18:05:00 \\
+13 & Infiltration & Dropbox download (Portscan + Nmap) & 192.168.10.8 & * & attacker\_only & 2017-07-06 15:02:00 & 2017-07-06 15:47:00 & 2017-07-06 18:02:00 & 2017-07-06 18:47:00 \\
+14 & Botnet & ARES & 205.174.165.73 & * & attacker\_only & 2017-07-07 10:00:00 & 2017-07-07 11:04:00 & 2017-07-07 13:00:00 & 2017-07-07 14:04:00 \\
+15 & PortScan & PortScan - Firewall on & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-07 13:53:00 & 2017-07-07 14:37:00 & 2017-07-07 16:53:00 & 2017-07-07 17:37:00 \\
+16 & PortScan & PortScan - Firewall off & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-07 14:49:00 & 2017-07-07 15:31:00 & 2017-07-07 17:49:00 & 2017-07-07 18:31:00 \\
+17 & DoS / DDoS & LOIT & 172.16.0.1 & 192.168.10.50 & attacker\_victim\_pair & 2017-07-07 15:54:00 & 2017-07-07 16:18:00 & 2017-07-07 18:54:00 & 2017-07-07 19:18:00 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}
+\caption{Most confident false positives and false negatives of LSTM / Sentence (transcription), with the start of their transcription (V4).}
+\vspace{0.35em}
+\label{tab:outcome-examples}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllrl}
+\toprule
+Outcome & True sub-label & Predicted & Conf. & Pkts & Transcription (start) \\
+\midrule
+FP & Normal & DoS / DDoS & 1.000 & 10 & @A\#\#\#\#\#@@\#@@A@a@A@O\#\#@@@\#\#@O\#\#@@@\#\#\#O\#\#@@@\#\#\#\#O\#\#@@\#@@@@... \\
+FP & Normal & Brute Force & 1.000 & 10 & @A@a@A\#@@\#@@h@A@G@a@j@H\#@\#@@@a \\
+FP & Normal & PortScan & 1.000 & 2 & @A@e \\
+FP & Normal & DoS / DDoS & 1.000 & 12 & \#\#@@@@@\#@@@\#\#@\#@@A@a\#@\#@a\#p@A\#@@@\#@@@U@Y@U@W\#@\#@a@a@a \\
+FN & Dropbox download (Portscan + & Normal & 1.000 & 2 & \#@@\#\#\#@@@\#@\#\#@E\#@\#\#\#e \\
+FN & Dropbox download (Portscan + & Normal & 1.000 & 2 & \#@@\#@\#\#\#\#\#@\#@@E\#@\#@\#@\#a \\
+FN & Dropbox download (Portscan + & Normal & 0.999 & 102 & @A\#@@\#@@a@E@O\#@@\#@@e\#t@t@s@E\#\#\#M\#@@\#@@p@l@E\#@@\#\#\#N\#\#J\#@@... \\
+FN & Dropbox download (Portscan + & Normal & 0.999 & 79 & @A\#@@@@@a@E@O\#@@@@\#u@u@t@E\#@@M\#@@@P\#@\#\#\#o\#@@\#t@E\#@\#\#\#@Q\#... \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

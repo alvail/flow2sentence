@@ -1,0 +1,19 @@
+.*
+!.gitignore
+!.gitkeep
+data/**
+*.zip
+*_Zone.Identifier
+__pycache__/
+*.py[cod]
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+
+# Local, not for publication: course submission notes, earlier projects' material, old notebook export
+docs/submission/
+docs/template/
+docs/report/flow2sentence.html

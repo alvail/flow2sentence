@@ -1,0 +1,39 @@
+\begin{table}
+\caption{Top-3 SHAP attributions per detection outcome (attack = positive class; class-stratified explanation sample). TP: attack flagged with the correct class; FP: Normal flow flagged as an attack; FN: attack predicted as Normal.}
+\vspace{0.35em}
+\label{tab:shap-outcome}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrl}
+\toprule
+Run & Outcome & n & Top-3 features / tokens (mean |SHAP|) \\
+\midrule
+LogReg / Sentence (transcription) & TP & 429 & sym\_freq\_01\_a, sym\_freq\_05\_7, sent\_entropy \\
+LogReg / Sentence (transcription) & FN & 9 & sym\_freq\_01\_a, sym\_freq\_06\_a, sym\_freq\_31\_k \\
+LogReg / Structured tokens & TP & 431 & field\_s4, field\_g2, field\_s1 \\
+LogReg / Structured tokens & FN & 7 & field\_trnn, field\_s6, field\_trpp \\
+LogReg / Time series & TP & 427 & size\_cv, size\_dir\_neg\_cv, gap\_dir\_neg\_cv \\
+LogReg / Time series & FP & 3 & size\_cv, gap\_dir\_neg\_cv, gap\_dir\_neg\_std \\
+LogReg / Time series & FN & 8 & size\_cv, size\_dir\_neg\_cv, gap\_dir\_neg\_median \\
+LightGBM / Sentence (transcription) & TP & 431 & sent\_unique\_ratio, bigram\_freq\_06\_a, bigram\_freq\_21\_e \\
+LightGBM / Sentence (transcription) & FN & 7 & sent\_unique\_ratio, bigram\_freq\_17\_e, bigram\_freq\_06\_a \\
+LightGBM / Structured tokens & TP & 431 & field\_s4, field\_s2, field\_s0 \\
+LightGBM / Structured tokens & FN & 7 & field\_s2, field\_s6, field\_trpn \\
+LightGBM / Time series & TP & 433 & size\_mean, gap\_median, dir\_flip\_rate \\
+LightGBM / Time series & FN & 5 & gap\_dir\_neg\_median, dir\_flip\_rate, size\_dir\_mean\_ratio\_pos\_neg \\
+LSTM / Sentence (transcription) & TP & 431 & l, L, Y \\
+LSTM / Sentence (transcription) & FN & 7 & a, A, s \\
+LSTM / Structured tokens & TP & 430 & DN|S2|G2|GD2|DG10|B0|RUM|TRNN, DN|S2|G1|GD1|DG9|B0|RDM|TRNN, DN|S2|G0|GD0|DG1|B1|RDL|TRPN \\
+LSTM / Structured tokens & FN & 7 & SEG|I1|L5|F3, SEG|I11|L2|F3, SEG|I0|L2|F7 \\
+LSTM / Time series & TP & 431 & gap\_ms, dir, size \\
+LSTM / Time series & FN & 7 & gap\_ms, dir, size \\
+Transformer / Sentence (transcription) & TP & 432 & f, n, H \\
+Transformer / Sentence (transcription) & FN & 6 & J, l, e \\
+Transformer / Structured tokens & TP & 431 & DP|S17|G0|GD0|DG9|B1|RDS|TRPP, DP|S2|G0|GD0|DG8|B1|RDL|TRPN, DP|S4|G18|GD10|DG9|B0|R0|TR0 \\
+Transformer / Structured tokens & FP & 1 & DN|S0|G10|GD8|DG4|B0|RDL|TRPN, DP|S14|G18|GD10|DG9|B0|R0|TR0, SEG|I0|L2|F3 \\
+Transformer / Structured tokens & FN & 7 & DP|S2|G18|GD11|DG9|B0|R0|TR0, DP|S2|G14|GD8|DG14|B0|RUL|TRPN, DN|S2|G11|GD9|DG2|B0|RDL|TRPN \\
+Transformer / Time series & TP & 431 & gap\_ms, size, dir \\
+Transformer / Time series & FN & 7 & gap\_ms, size, dir \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

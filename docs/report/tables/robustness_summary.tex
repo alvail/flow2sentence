@@ -1,0 +1,23 @@
+\begin{table}
+\caption{Robustness of the primary runs: largest macro-F1 drop at the strongest tested input perturbation. The perturbations depend on the input family (feature dropout and Gaussian noise for engineered features, token swaps and drops for byte tokens, timing jitter and direction flips for time series), so the rows are not directly comparable.}
+\vspace{0.35em}
+\label{tab:robustness}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llr}
+\toprule
+Run & Worst perturbation (strength) & Macro-F1 drop \\
+\midrule
+LogReg / Sentence (transcription) & feature\_dropout (0.2) & 0.4471 \\
+LogReg / Structured tokens & feature\_dropout (0.2) & 0.3073 \\
+LogReg / Time series & feature\_dropout (0.2) & 0.4291 \\
+LightGBM / Sentence (transcription) & gaussian\_noise (0.05) & 0.2269 \\
+LightGBM / Structured tokens & gaussian\_noise (0.05) & 0.1629 \\
+LightGBM / Time series & gaussian\_noise (0.05) & 0.7206 \\
+LSTM / Sentence (transcription) & token\_drop (0.1) & 0.1102 \\
+LSTM / Time series & dir\_flip (0.1) & 0.1040 \\
+Transformer / Sentence (transcription) & token\_swap (0.1) & 0.0583 \\
+Transformer / Time series & time\_jitter (0.1) & 0.6618 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

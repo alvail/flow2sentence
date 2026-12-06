@@ -1,0 +1,175 @@
+% A0 project poster on the TU Wien Informatics template.
+% Build: python scripts/make_poster_assets.py, then lualatex poster.tex (twice) in docs/poster.
+% All coordinates are PDF points (bp) measured from the top-left corner of the template page.
+\documentclass{article}
+\usepackage[paperwidth=2395.28bp,paperheight=3381.73bp,margin=0bp]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{array}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\setmainfont{Roboto-Light}[Path=fonts/, Extension=.ttf, Ligatures=TeX, BoldFont=Roboto-Medium, ItalicFont=Roboto-LightItalic]
+\newfontfamily\medium{Roboto-Medium}[Path=fonts/, Extension=.ttf, Ligatures=TeX]
+\setmonofont{Consolas}
+
+\definecolor{ink}{HTML}{1D1D1B}
+\definecolor{accent}{HTML}{006699}
+\definecolor{muted}{HTML}{5C7577}
+\definecolor{warn}{HTML}{C0504D}
+\definecolor{soft}{HTML}{EEF3F5}
+
+% Template header styles (sizes measured from Poster_Template.pdf).
+\newcommand{\titlefont}{\medium\fontsize{54bp}{65bp}\selectfont}
+\newcommand{\namefont}{\fontsize{36bp}{43bp}\selectfont}
+\newcommand{\affilfont}{\fontsize{28bp}{35bp}\selectfont}
+% Poster body styles. TikZ fixes \spaceskip at 0.33em of the base font in nodes; reset it.
+\newcommand{\natspace}{\spaceskip=0pt\xspaceskip=0pt\relax}
+\newcommand{\bodyfont}{\fontsize{28bp}{36bp}\selectfont\natspace}
+\newcommand{\smallfont}{\fontsize{23bp}{29bp}\selectfont\natspace}
+
+\newcommand{\at}[2]{($(current page.north west)+(#1bp,-#2bp)$)}
+\newcommand{\sect}[1]{\par\vspace{24bp}{\medium\fontsize{42bp}{50bp}\selectfont\natspace\color{accent}#1\par}\vspace{6bp}{\color{accent}\rule{\linewidth}{3bp}}\par\vspace{14bp}}
+\newcommand{\hl}[1]{{\medium\color{accent}#1}}
+% Roboto has no arrow glyphs.
+\newcommand{\ra}{\tikz[baseline=-0.55ex]\draw[-{Stealth[length=0.35em]}, line width=0.07em] (0,0) -- (0.9em,0);}
+\newcommand{\la}{\tikz[baseline=-0.55ex]\draw[-{Stealth[length=0.35em]}, line width=0.07em] (0.9em,0) -- (0,0);}
+\newcommand{\fig}[1]{\par\vspace{10bp}\centering\includegraphics[width=\linewidth]{figures/#1}\par\vspace{6bp}\raggedright}
+\newcommand{\figcap}[1]{{\smallfont\color{muted}#1\par}}
+\setlist[itemize]{leftmargin=30bp, itemsep=8bp, topsep=6bp, parsep=0bp, label={\color{accent}\textbullet}}
+
+% Representation row: accent label left, content right (both top-aligned on the first baseline).
+\newcommand{\repr}[2]{\par\noindent\parbox[t]{190bp}{\raggedright\leavevmode\medium\color{accent}#1\par}\hspace{16bp}\parbox[t]{493bp}{\raggedright\leavevmode#2}\par\vspace{18bp}}
+\newlength{\colw}\setlength{\colw}{699bp}
+
+\begin{document}
+\color{ink}
+\begin{tikzpicture}[remember picture, overlay]
+  % Background: template with placeholders removed (scripts/make_poster_assets.py).
+  \node[anchor=south west, inner sep=0] at (current page.south west) {\includegraphics{template_clean.pdf}};
+
+  % ---------------- Header ----------------
+  \node[anchor=base west, inner sep=0] at \at{224.6}{328.2} {\titlefont Sequence Models on Packet Metadata};
+  \node[anchor=base west, inner sep=0] at \at{224.6}{393.0} {\titlefont for Intrusion Detection};
+  \node[anchor=base west, inner sep=0] at \at{224.6}{467.3} {\namefont Alexander Sifel};
+  \node[anchor=base west, inner sep=0] at \at{224.6}{518.8} {\namefont Master's programme Data Science};
+  \node[anchor=base east, inner sep=0] at \at{2316.1}{413.8} {\affilfont Institute of Telecommunications};
+  \node[anchor=base east, inner sep=0] at \at{2316.1}{448.8} {\affilfont Research Unit of Networks};
+  \node[anchor=base east, inner sep=0] at \at{2316.1}{483.8} {\affilfont Supervisor: Senior Scientist Dr.techn.\ Félix Iglesias Vázquez};
+  \node[anchor=base east, inner sep=0] at \at{2316.1}{518.8} {\affilfont Contact: e1427034@student.tuwien.ac.at};
+
+  % ---------------- Key message ----------------
+  \node[anchor=north west, inner sep=0, fill=soft, minimum width=2237bp, minimum height=165bp, text width=2157bp]
+        at \at{79}{644} {\centering\fontsize{38bp}{50bp}\selectfont\natspace
+    Encrypted flows, read as sequences of packet sizes, gaps and directions, reveal the attack:\\
+    {\medium\color{accent}LSTM and Transformer reach 0.971--0.977 macro-F1} on seven traffic classes with {\medium\color{accent}every} representation.\\
+    How a model is trained and evaluated matters more than how the flow is transcribed.\par};
+
+  % ---------------- Column 1 ----------------
+  \node[anchor=north west, inner sep=0, text width=\colw] at \at{79}{820} {\bodyfont\raggedright
+    \sect{Motivation}
+    \begin{itemize}
+      \item Encryption hides payloads. What remains is the \hl{shape} of a conversation: packet sizes, inter-arrival times and directions.
+      \item Attacks such as DoS, port scans or brute force have characteristic conversational rhythms.
+      \item Earlier projects transcribed flows into sentences (\emph{flow2sentence}) [1,\,2]. Their LSTM stayed \hl{below} simple baselines (binary labels, single days, subsampled benign traffic).
+    \end{itemize}
+    \sect{Research questions}
+    \begin{itemize}[label={}, leftmargin=0bp, itemsep=6bp]
+      \item \hl{RQ1} Can the transcription be improved, especially the encoding of inter-arrival times?
+      \item \hl{RQ2} How should the LSTM be trained under strong class imbalance?
+      \item \hl{RQ3} How do representations and model families compare?
+      \item \hl{RQ4} What characterises true positives, false positives and false negatives?
+      \item \hl{RQ5} How useful is SHAP for LSTM models?
+      \item \hl{RQ6} Which methodological pitfalls change the conclusions?
+    \end{itemize}
+    \sect{Data: CIC-IDS2017, full week [3]}
+    \begin{itemize}
+      \item 5 capture days, \hl{3.0\,M bidirectional flows}, 52\,M packets, one model for all \hl{7 classes}.
+      \item Labels re-derived from the published attack schedule (attacker, victim, time window).
+      \item Normal outnumbers Botnet \hl{3,200\,:\,1}.
+    \end{itemize}
+    \fig{classes.png}
+    \sect{One flow, three representations}
+    {\smallfont Four packets (\emph{g}, \emph{s}, \emph{d}): (0\,s, 60\,B, \ra{}), (5.2\,s, 60\,B, \la{}), (0.8\,s, 52\,B, \ra{}), (30\,s, 150\,B, \la{})\par}
+    \vspace{12bp}
+    \repr{Transcription}{{\ttfamily\fontsize{30bp}{36bp}\selectfont @K\&k@K\%@n\par}{\smallfont gap digits + size letter, case = direction\par}}
+    \repr{Structured\\tokens}{{\ttfamily\fontsize{21bp}{27bp}\selectfont DP|S7|G1|GD1|DG8|B1 DN|S7|G4|GD5|DG13|B0 \ldots\par}{\smallfont one composite token per packet (direction, size bin, gap bin, gap change, burst) plus relative-time grammar and burst segments\par}}
+    \repr{Time series}{{\smallfont [log(1+\emph{g}), log(1+\emph{s}), \emph{d}] per packet, standardised\par}}
+    \vspace{16bp}
+    {\fontsize{19bp}{24bp}\selectfont\natspace\leavevmode\color{muted}%
+    [1] A.~K\'alnay, TCP/IP communication flows into sentence-like transcriptions, TU Wien, 2021.\par
+    [2] A.~Marksfeld, Attack detection in transcriptions of TCP/IP communication flows with text-mining techniques, TU Wien, 2021.\par
+    [3] I.~Sharafaldin, A.~H.~Lashkari, A.~A.~Ghorbani, Toward generating a new intrusion detection dataset and intrusion traffic characterization, ICISSP 2018.\par}
+  };
+
+  % ---------------- Column 2 ----------------
+  \node[anchor=north west, inner sep=0, text width=\colw] at \at{848}{820} {\bodyfont\raggedright
+    \sect{Method: one controlled protocol}
+    \begin{tikzpicture}[box/.style={draw=accent, line width=2.5bp, fill=white, rounded corners=8bp, align=center,
+                        inner sep=10bp, font=\smallfont}, >={Stealth[length=16bp]}]
+      \node[box, text width=170bp] (pcap) {PCAP\\5 days};
+      \node[box, text width=170bp, right=36bp of pcap] (flows) {Flows\\+ labels};
+      \node[box, text width=200bp, right=36bp of flows] (rep) {3 represen-\\tations};
+      \node[box, text width=380bp, anchor=north east] (mod) at ($(rep.south east)+(0,-50bp)$) {LogReg · LightGBM · LSTM · Transformer};
+      \node[box, text width=150bp, left=36bp of mod] (eval) {Evaluation\\+ SHAP};
+      \draw[->, line width=2.5bp, accent] (pcap) -- (flows);
+      \draw[->, line width=2.5bp, accent] (flows) -- (rep);
+      \draw[->, line width=2.5bp, accent] (rep.south) -- (rep.south |- mod.north);
+      \draw[->, line width=2.5bp, accent] (mod) -- (eval);
+    \end{tikzpicture}
+    \begin{itemize}
+      \item \hl{Staged experiment design} (91 runs): A screening on validation (imbalance handling, 6 transcription variants, 4 token schemes) \ra{} B every model on every representation, 3 seeds \ra{} C protocol checks (time-ordered split, training size, open set, hierarchical objective).
+      \item All selection on validation; the test split is used once.
+      \item Differences count only beyond \hl{measured seed noise} per model family.
+      \item CRISP-DM cycle; one resumable pipeline, fixed seeds, label-rule fingerprints, generated report tables.
+    \end{itemize}
+    \sect{Results: seven-class macro-F1}
+    \fig{main_heatmap.png}
+    \figcap{Test split, mean ± std over 3 seeds; hierarchical LightGBM: one seed. Bold: within 0.01 of the best.}
+    \begin{itemize}
+      \item Sequence models: \hl{0.971--0.977 on every representation}, about 0.02 above flat LightGBM.
+      \item The representation matters only for the linear model: structured tokens +0.06 over the transcription.
+      \item LightGBM matches the best LSTM once a \hl{hierarchical objective} separates \emph{attack?} from \emph{which attack?}
+    \end{itemize}
+    \sect{As a binary detector}
+    \fig{operating.png}
+    \figcap{Detection rate of attacks at 0.1\,\% false alarms on Normal flows.}
+    \begin{itemize}
+      \item At strict alarm budgets LightGBM on time-series features is best (71\,\% DR at 0.1\,\% FAR; 0.54\,\% FAR at 95\,\% DR).
+      \item Deep models are well calibrated (ECE 0.003--0.007).
+    \end{itemize}
+  };
+
+  % ---------------- Column 3 ----------------
+  \node[anchor=north west, inner sep=0, text width=\colw] at \at{1617}{820} {\bodyfont\raggedright
+    \sect{Training matters, not transcription}
+    \fig{imbalance_hierarchical.png}
+    \begin{itemize}
+      \item \hl{No rebalancing} is best; class weights plus sampling cost 0.18 macro-F1 (14\,\% false alarms).
+      \item Gap encodings, relative time, adaptive bins: \hl{all within noise}.
+    \end{itemize}
+    \sect{Errors are mostly label problems}
+    \fig{label_noise.png}
+    \begin{itemize}
+      \item 16,716 \emph{Normal} flows involve an attacker host outside the documented attack windows: \hl{27--37\,\% of deep false alarms}.
+      \item Missed attacks: benign-looking downloads of the compromised Infiltration host.
+    \end{itemize}
+    \sect{Explainability with SHAP}
+    \fig{shap_channels.png}
+    \begin{itemize}
+      \item Symbolic inputs: \hl{payload size and direction} dominate (e.g.\ 63--89\,B login messages, full-size segments).
+      \item Time series: timing carries 38--51\,\%, already captured by coarse gap symbols.
+      \item Token-level SHAP is unstable across methods: for exploration, not rules.
+    \end{itemize}
+    \sect{Lessons and conclusion}
+    \begin{itemize}
+      \item \hl{11 methodological errors} corrected; three alone would change the conclusions: double imbalance correction (0.97 \ra{} 0.79), wrong victim IP in a label rule, a time split that removed classes.
+      \item Sequence models are \hl{robust to the representation}, not more accurate than a well-trained tree.
+    \end{itemize}
+  };
+\end{tikzpicture}
+\end{document}

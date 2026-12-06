@@ -1,0 +1,13 @@
+model,input,runs,shap_success,xai_success,methods
+LightGBM,Sentence (transcription),1,1,1,"SHAP-TreeExplainer, permutation_importance"
+LightGBM,Structured tokens,1,1,1,"SHAP-TreeExplainer, permutation_importance"
+LightGBM,Time series,1,1,1,"SHAP-TreeExplainer, permutation_importance"
+LogReg,Sentence (transcription),1,1,1,"SHAP-LinearExplainer, permutation_importance"
+LogReg,Structured tokens,1,1,1,"SHAP-LinearExplainer, permutation_importance"
+LogReg,Time series,1,1,1,"SHAP-LinearExplainer, permutation_importance"
+LSTM,Sentence (transcription),1,1,1,"SHAP-GradientExplainer, counterfactual_token_editing, occlusion_token_importance"
+LSTM,Structured tokens,1,1,1,"SHAP-GradientExplainer, counterfactual_token_editing, occlusion_token_importance"
+LSTM,Time series,1,1,1,"SHAP-GradientExplainer, gradient_channel_importance, occlusion_channel_importance"
+Transformer,Sentence (transcription),1,1,1,"SHAP-GradientExplainer, counterfactual_token_editing, occlusion_token_importance"
+Transformer,Structured tokens,1,1,1,"SHAP-GradientExplainer, counterfactual_token_editing, occlusion_token_importance"
+Transformer,Time series,1,1,1,"SHAP-GradientExplainer, gradient_channel_importance, occlusion_channel_importance"

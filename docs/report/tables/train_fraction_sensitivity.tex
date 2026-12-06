@@ -1,0 +1,25 @@
+\begin{table}
+\caption{Macro-F1 by training fraction (random split).}
+\vspace{0.35em}
+\label{tab:train-fraction}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrr}
+\toprule
+model & input\_type & 0.25 & 1.0 \\
+\midrule
+lightgbm & sentence & 0.9487 & 0.9493 \\
+lightgbm & structured & 0.9568 & 0.9217 \\
+lightgbm & timeseries & 0.9531 & 0.9560 \\
+logreg & sentence & 0.8084 & 0.8204 \\
+logreg & structured & 0.9156 & 0.8764 \\
+logreg & timeseries & 0.7040 & 0.7314 \\
+lstm & sentence & 0.9749 & 0.9774 \\
+lstm & structured & 0.9543 & 0.9712 \\
+lstm & timeseries & 0.9690 & 0.9762 \\
+transformer & sentence & 0.9668 & 0.9737 \\
+transformer & structured & 0.9626 & 0.9739 \\
+transformer & timeseries & 0.9648 & 0.9750 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

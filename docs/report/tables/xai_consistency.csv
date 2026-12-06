@@ -1,0 +1,13 @@
+run,shap_top3,other_method,other_top3,k,overlap
+LogReg / Sentence (transcription),"sym_freq_01_a, sym_freq_00_e, sent_entropy",permutation,"sym_freq_01_a, sym_freq_17_c, sym_freq_05_7",5,0.42857142857142855
+LogReg / Structured tokens,"field_trnn, field_trpp, field_s4",permutation,"tokbg03_dp.s1.g0.gd0.dg9.b1.r0.tr0_dn.s2.g0.gd0.dg9.b0.rus.trpn, field_s1, tokbg02_dp.s0.g0.gd0.dg9.b1.r0.tr0_dn.s2.g0.gd0.dg9.b0.rus.trpn",5,0.25
+LogReg / Time series,"size_cv, size_dir_neg_cv, gap_dir_neg_cv",permutation,"size_cv, size_dir_pos_cv, size_dir_neg_skew",5,0.25
+LightGBM / Sentence (transcription),"sent_unique_ratio, bigram_freq_06_a, sym_freq_03_a",permutation,"sent_unique_ratio, bigram_freq_21_e, sym_freq_03_a",5,0.6666666666666666
+LightGBM / Structured tokens,"field_s4, field_s2, field_s0",permutation,"field_s4, field_s0, field_trpp",5,0.6666666666666666
+LightGBM / Time series,"size_mean, gap_dir_neg_median, gap_median",permutation,"size_mean, gap_median, gap_dir_pos_p75",5,0.42857142857142855
+LSTM / Sentence (transcription),"l, L, Y",token occlusion,"C, n, T",5,0.0
+LSTM / Structured tokens,"DN|S2|G2|GD2|DG10|B0|RUM|TRNN, DN|S2|G1|GD1|DG9|B0|RDM|TRNN, DN|S2|G0|GD0|DG1|B1|RDL|TRPN",token occlusion,"DP|S4|G3|GD2|DG10|B0|RUL|TRPN, DP|S2|G2|GD2|DG10|B0|RUM|TRPP, SEG|I1|L4|F6",5,0.0
+LSTM / Time series,"gap_ms, dir, size",occlusion,"gap_ms, size, dir",1,1.0
+Transformer / Sentence (transcription),"f, n, H",token occlusion,"f, C, n",5,0.25
+Transformer / Structured tokens,"DP|S17|G0|GD0|DG9|B1|RDS|TRPP, DN|S0|G0|GD0|DG5|B1|RDL|TRNN, SEG|I39|L2|F7",token occlusion,"DP|S10|G0|GD0|DG9|B0|RUS|TRPP, DP|S1|G0|GD0|DG9|B1|RDS|TRPN, DP|S1|G0|GD0|DG9|B1|RUS|TRPN",5,0.0
+Transformer / Time series,"gap_ms, size, dir",occlusion,"size, dir, gap_ms",1,0.0

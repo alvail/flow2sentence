@@ -1,0 +1,92 @@
+Model,Input,Config,Imbal.,Split,Frac.,Cap,Seed,Other,Macro-F1
+LogReg,transcr.,V5,class wts.,random,1,250k,9,--,0.8204213722762166
+LogReg,transcr.,V5,class wts.,random,0.25,250k,9,--,0.808360668454534
+LogReg,transcr.,V5,class wts.,random,1,250k,10,--,0.7944990756149667
+LogReg,transcr.,V5,class wts.,random,1,250k,11,--,0.7893078712087641
+LogReg,transcr.,V5,class wts.,time,1,250k,9,--,0.7750165897403921
+LogReg,transcr.,V4,class wts.,random,1,250k,9,--,0.7745497447479505
+LogReg,transcr.,V3,class wts.,random,1,250k,9,--,0.7732474098088635
+LogReg,transcr.,V1,class wts.,random,1,250k,9,--,0.7465935501606566
+LogReg,transcr.,V2,class wts.,random,1,250k,9,--,0.7391479821902479
+LogReg,transcr.,V6,class wts.,random,1,250k,9,--,0.5648791479375889
+LogReg,struct.,,class wts.,random,0.25,250k,9,--,0.915562535109248
+LogReg,struct.,,class wts.,time,1,250k,9,--,0.9127147724980608
+LogReg,struct.,,class wts.,random,1,250k,9,--,0.8763560362557207
+LogReg,struct.,,class wts.,random,1,250k,10,--,0.8747960611213891
+LogReg,struct.,,class wts.,random,1,250k,11,--,0.8741090639828338
+LogReg,time ser.,--,class wts.,time,1,250k,9,--,0.7584474845516994
+LogReg,time ser.,--,class wts.,random,1,250k,11,--,0.7328740160990048
+LogReg,time ser.,--,class wts.,random,1,250k,9,--,0.7313895534814784
+LogReg,time ser.,--,class wts.,random,1,250k,10,--,0.7311224775668277
+LogReg,time ser.,--,class wts.,random,0.25,250k,9,--,0.7040046547900446
+LightGBM,transcr.,V4,class wts.,random,1,250k,9,hierarchical,0.9707445540747103
+LightGBM,transcr.,V4,class wts.,random,1,none,9,--,0.9530652296016383
+LightGBM,transcr.,V4,class wts.,random,1,250k,10,--,0.9501038153856004
+LightGBM,transcr.,V4,class wts.,random,1,250k,9,--,0.949337697027576
+LightGBM,transcr.,V4,class wts.,random,0.25,250k,9,--,0.9486860052608137
+LightGBM,transcr.,V4,class wts.,random,1,250k,11,--,0.947689489162366
+LightGBM,transcr.,V4,class wts.,random,1,250k,9,open-set: Web Attack,0.9463758710566023
+LightGBM,transcr.,V4,class wts.,time,1,250k,9,--,0.9452494153559865
+LightGBM,transcr.,V2,class wts.,random,1,250k,9,--,0.9443399323503451
+LightGBM,transcr.,V1,class wts.,random,1,250k,9,--,0.9396904048487882
+LightGBM,transcr.,V6,class wts.,random,1,250k,9,--,0.929238726738812
+LightGBM,transcr.,V3,class wts.,random,1,250k,9,--,0.9100425409242272
+LightGBM,transcr.,V5,class wts.,random,1,250k,9,--,0.8563921930375831
+LightGBM,struct.,,class wts.,random,0.25,250k,9,--,0.9568362910452094
+LightGBM,struct.,,class wts.,time,1,250k,9,--,0.9528634490995188
+LightGBM,struct.,,class wts.,random,1,250k,10,--,0.9355379082457217
+LightGBM,struct.,,class wts.,random,1,250k,11,--,0.932462256188637
+LightGBM,struct.,,class wts.,random,1,250k,9,--,0.9216826179764949
+LightGBM,time ser.,--,class wts.,random,1,250k,9,hierarchical,0.9793796016106338
+LightGBM,time ser.,--,class wts.,random,1,250k,9,--,0.9560372478788156
+LightGBM,time ser.,--,class wts.,random,1,250k,11,--,0.9534498290622547
+LightGBM,time ser.,--,class wts.,random,0.25,250k,9,--,0.9530827919158809
+LightGBM,time ser.,--,class wts.,random,1,250k,9,open-set: Web Attack,0.9504844810763592
+LightGBM,time ser.,--,class wts.,random,1,250k,10,--,0.9498613736697858
+LightGBM,time ser.,--,class wts.,time,1,250k,9,--,0.946613458200283
+LSTM,transcr.,V3,none,random,1,250k,9,--,0.977414002666473
+LSTM,transcr.,V2,none,random,1,250k,9,--,0.9772068513571399
+LSTM,transcr.,V4,none,random,1,250k,9,--,0.9770627260682797
+LSTM,transcr.,V4,none,random,1,250k,10,--,0.9757039306066776
+LSTM,transcr.,V4,none,random,0.25,250k,9,--,0.9749251627339114
+LSTM,transcr.,V4,none,random,1,250k,11,--,0.9731541864612107
+LSTM,transcr.,V5,none,random,1,250k,9,--,0.970995520888288
+LSTM,transcr.,V1,none,random,1,250k,9,--,0.970891632333446
+LSTM,transcr.,V6,none,random,1,250k,9,--,0.9620008839522851
+LSTM,transcr.,V4,none,time,1,250k,9,--,0.9567497769235921
+LSTM,struct.,full,none,random,1,none,9,--,0.9770683689406983
+LSTM,struct.,full,none,random,1,250k,9,trunc head,0.9739114926079873
+LSTM,struct.,full,none,random,1,250k,9,trunc middle,0.973754357508664
+LSTM,struct.,full,none,random,1,250k,10,--,0.9727649464963115
+LSTM,struct.,full,none,random,1,250k,9,trunc random_window,0.972541847684376
+LSTM,struct.,full,none,random,1,250k,9,--,0.971207522122432
+LSTM,struct.,base,none,random,1,250k,9,--,0.9689102626683362
+LSTM,struct.,relative,none,random,1,250k,9,--,0.9686790174151027
+LSTM,struct.,full,none,random,1,250k,11,--,0.9682914068585661
+LSTM,struct.,dual,none,random,1,250k,9,--,0.9679261150867967
+LSTM,struct.,relative_dual,none,random,1,250k,9,--,0.9666399572026316
+LSTM,struct.,full,CW loss,random,1,250k,9,--,0.9584700265994385
+LSTM,struct.,full,none,time,1,250k,9,--,0.9543239007825887
+LSTM,struct.,full,none,random,0.25,250k,9,--,0.9542556087944266
+LSTM,struct.,full,sampler,random,1,250k,9,--,0.9037002343725449
+LSTM,struct.,full,sampler+CW,random,1,250k,9,--,0.7868426328145561
+LSTM,time ser.,--,none,random,1,250k,9,--,0.9762372677927178
+LSTM,time ser.,--,none,random,1,250k,10,--,0.9713851754020343
+LSTM,time ser.,--,none,random,0.25,250k,9,--,0.9689903885166318
+LSTM,time ser.,--,none,random,1,250k,11,--,0.9675253225636737
+LSTM,time ser.,--,none,time,1,250k,9,--,0.9551344816568407
+Transformer,transcr.,V4,none,random,1,250k,9,--,0.9737068577428992
+Transformer,transcr.,V4,none,random,1,250k,10,--,0.9732264114236708
+Transformer,transcr.,V4,none,random,1,250k,11,--,0.9723399820449959
+Transformer,transcr.,V4,none,random,0.25,250k,9,--,0.9668395988053904
+Transformer,transcr.,V4,none,time,1,250k,9,--,0.951722266766831
+Transformer,struct.,full,none,random,1,250k,9,--,0.9739128261159896
+Transformer,struct.,full,none,random,1,250k,10,--,0.9709437943737357
+Transformer,struct.,full,none,random,1,250k,11,--,0.9672265228314583
+Transformer,struct.,full,none,random,0.25,250k,9,--,0.9626063287105705
+Transformer,struct.,full,none,time,1,250k,9,--,0.9516899782129703
+Transformer,time ser.,--,none,random,1,250k,9,--,0.9749567428775456
+Transformer,time ser.,--,none,random,1,250k,11,--,0.9706947788794389
+Transformer,time ser.,--,none,random,1,250k,10,--,0.9698152067906346
+Transformer,time ser.,--,none,random,0.25,250k,9,--,0.9647670009071472
+Transformer,time ser.,--,none,time,1,250k,9,--,0.9534204214764834

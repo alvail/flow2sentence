@@ -1,0 +1,17 @@
+\begin{table}
+\caption{Counterfactual token edits for the primary token models: share of explained flows whose prediction changes when at most 8 consecutive tokens are masked, and the median size of the smallest such edit.}
+\vspace{0.35em}
+\label{tab:counterfactual}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrr}
+\toprule
+Run & Flip rate & Median masked tokens & Samples \\
+\midrule
+LSTM / Sentence (transcription) & 0.7969 & 2.0000 & 64 \\
+LSTM / Structured tokens & 0.6406 & 1.0000 & 64 \\
+Transformer / Sentence (transcription) & 0.7500 & 1.0000 & 64 \\
+Transformer / Structured tokens & 0.6094 & 2.0000 & 64 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,16 @@
+scapy
+polars
+pandas
+pyarrow
+scikit-learn
+lightgbm
+numpy
+tqdm
+joblib
+plotly
+fastparquet
+matplotlib
+seaborn
+imbalanced-learn
+shap
+pymupdf

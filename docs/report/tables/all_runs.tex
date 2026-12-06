@@ -1,0 +1,111 @@
+\begingroup\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lllllllllr}
+\caption{All completed runs of the profile (test split). Config: transcription variant or token scheme; Imbal.: imbalance handling (CW loss = class-weighted loss); Frac.: training fraction; Cap: per-class training cap.} \label{tab:all-runs} \\
+\toprule
+Model & Input & Config & Imbal. & Split & Frac. & Cap & Seed & Other & Macro-F1 \\
+\midrule
+\endfirsthead
+\caption[]{All completed runs of the profile (test split). Config: transcription variant or token scheme; Imbal.: imbalance handling (CW loss = class-weighted loss); Frac.: training fraction; Cap: per-class training cap.} \\
+\toprule
+Model & Input & Config & Imbal. & Split & Frac. & Cap & Seed & Other & Macro-F1 \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+LogReg & transcr. & V5 & class wts. & random & 1 & 250k & 9 & -- & 0.8204 \\
+LogReg & transcr. & V5 & class wts. & random & 0.25 & 250k & 9 & -- & 0.8084 \\
+LogReg & transcr. & V5 & class wts. & random & 1 & 250k & 10 & -- & 0.7945 \\
+LogReg & transcr. & V5 & class wts. & random & 1 & 250k & 11 & -- & 0.7893 \\
+LogReg & transcr. & V5 & class wts. & time & 1 & 250k & 9 & -- & 0.7750 \\
+LogReg & transcr. & V4 & class wts. & random & 1 & 250k & 9 & -- & 0.7745 \\
+LogReg & transcr. & V3 & class wts. & random & 1 & 250k & 9 & -- & 0.7732 \\
+LogReg & transcr. & V1 & class wts. & random & 1 & 250k & 9 & -- & 0.7466 \\
+LogReg & transcr. & V2 & class wts. & random & 1 & 250k & 9 & -- & 0.7391 \\
+LogReg & transcr. & V6 & class wts. & random & 1 & 250k & 9 & -- & 0.5649 \\
+LogReg & struct. &  & class wts. & random & 0.25 & 250k & 9 & -- & 0.9156 \\
+LogReg & struct. &  & class wts. & time & 1 & 250k & 9 & -- & 0.9127 \\
+LogReg & struct. &  & class wts. & random & 1 & 250k & 9 & -- & 0.8764 \\
+LogReg & struct. &  & class wts. & random & 1 & 250k & 10 & -- & 0.8748 \\
+LogReg & struct. &  & class wts. & random & 1 & 250k & 11 & -- & 0.8741 \\
+LogReg & time ser. & -- & class wts. & time & 1 & 250k & 9 & -- & 0.7584 \\
+LogReg & time ser. & -- & class wts. & random & 1 & 250k & 11 & -- & 0.7329 \\
+LogReg & time ser. & -- & class wts. & random & 1 & 250k & 9 & -- & 0.7314 \\
+LogReg & time ser. & -- & class wts. & random & 1 & 250k & 10 & -- & 0.7311 \\
+LogReg & time ser. & -- & class wts. & random & 0.25 & 250k & 9 & -- & 0.7040 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & 250k & 9 & hierarchical & 0.9707 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & none & 9 & -- & 0.9531 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & 250k & 10 & -- & 0.9501 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & 250k & 9 & -- & 0.9493 \\
+LightGBM & transcr. & V4 & class wts. & random & 0.25 & 250k & 9 & -- & 0.9487 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & 250k & 11 & -- & 0.9477 \\
+LightGBM & transcr. & V4 & class wts. & random & 1 & 250k & 9 & open-set: Web Attack & 0.9464 \\
+LightGBM & transcr. & V4 & class wts. & time & 1 & 250k & 9 & -- & 0.9452 \\
+LightGBM & transcr. & V2 & class wts. & random & 1 & 250k & 9 & -- & 0.9443 \\
+LightGBM & transcr. & V1 & class wts. & random & 1 & 250k & 9 & -- & 0.9397 \\
+LightGBM & transcr. & V6 & class wts. & random & 1 & 250k & 9 & -- & 0.9292 \\
+LightGBM & transcr. & V3 & class wts. & random & 1 & 250k & 9 & -- & 0.9100 \\
+LightGBM & transcr. & V5 & class wts. & random & 1 & 250k & 9 & -- & 0.8564 \\
+LightGBM & struct. &  & class wts. & random & 0.25 & 250k & 9 & -- & 0.9568 \\
+LightGBM & struct. &  & class wts. & time & 1 & 250k & 9 & -- & 0.9529 \\
+LightGBM & struct. &  & class wts. & random & 1 & 250k & 10 & -- & 0.9355 \\
+LightGBM & struct. &  & class wts. & random & 1 & 250k & 11 & -- & 0.9325 \\
+LightGBM & struct. &  & class wts. & random & 1 & 250k & 9 & -- & 0.9217 \\
+LightGBM & time ser. & -- & class wts. & random & 1 & 250k & 9 & hierarchical & 0.9794 \\
+LightGBM & time ser. & -- & class wts. & random & 1 & 250k & 9 & -- & 0.9560 \\
+LightGBM & time ser. & -- & class wts. & random & 1 & 250k & 11 & -- & 0.9534 \\
+LightGBM & time ser. & -- & class wts. & random & 0.25 & 250k & 9 & -- & 0.9531 \\
+LightGBM & time ser. & -- & class wts. & random & 1 & 250k & 9 & open-set: Web Attack & 0.9505 \\
+LightGBM & time ser. & -- & class wts. & random & 1 & 250k & 10 & -- & 0.9499 \\
+LightGBM & time ser. & -- & class wts. & time & 1 & 250k & 9 & -- & 0.9466 \\
+LSTM & transcr. & V3 & none & random & 1 & 250k & 9 & -- & 0.9774 \\
+LSTM & transcr. & V2 & none & random & 1 & 250k & 9 & -- & 0.9772 \\
+LSTM & transcr. & V4 & none & random & 1 & 250k & 9 & -- & 0.9771 \\
+LSTM & transcr. & V4 & none & random & 1 & 250k & 10 & -- & 0.9757 \\
+LSTM & transcr. & V4 & none & random & 0.25 & 250k & 9 & -- & 0.9749 \\
+LSTM & transcr. & V4 & none & random & 1 & 250k & 11 & -- & 0.9732 \\
+LSTM & transcr. & V5 & none & random & 1 & 250k & 9 & -- & 0.9710 \\
+LSTM & transcr. & V1 & none & random & 1 & 250k & 9 & -- & 0.9709 \\
+LSTM & transcr. & V6 & none & random & 1 & 250k & 9 & -- & 0.9620 \\
+LSTM & transcr. & V4 & none & time & 1 & 250k & 9 & -- & 0.9567 \\
+LSTM & struct. & full & none & random & 1 & none & 9 & -- & 0.9771 \\
+LSTM & struct. & full & none & random & 1 & 250k & 9 & trunc head & 0.9739 \\
+LSTM & struct. & full & none & random & 1 & 250k & 9 & trunc middle & 0.9738 \\
+LSTM & struct. & full & none & random & 1 & 250k & 10 & -- & 0.9728 \\
+LSTM & struct. & full & none & random & 1 & 250k & 9 & trunc random\_window & 0.9725 \\
+LSTM & struct. & full & none & random & 1 & 250k & 9 & -- & 0.9712 \\
+LSTM & struct. & base & none & random & 1 & 250k & 9 & -- & 0.9689 \\
+LSTM & struct. & relative & none & random & 1 & 250k & 9 & -- & 0.9687 \\
+LSTM & struct. & full & none & random & 1 & 250k & 11 & -- & 0.9683 \\
+LSTM & struct. & dual & none & random & 1 & 250k & 9 & -- & 0.9679 \\
+LSTM & struct. & relative\_dual & none & random & 1 & 250k & 9 & -- & 0.9666 \\
+LSTM & struct. & full & CW loss & random & 1 & 250k & 9 & -- & 0.9585 \\
+LSTM & struct. & full & none & time & 1 & 250k & 9 & -- & 0.9543 \\
+LSTM & struct. & full & none & random & 0.25 & 250k & 9 & -- & 0.9543 \\
+LSTM & struct. & full & sampler & random & 1 & 250k & 9 & -- & 0.9037 \\
+LSTM & struct. & full & sampler+CW & random & 1 & 250k & 9 & -- & 0.7868 \\
+LSTM & time ser. & -- & none & random & 1 & 250k & 9 & -- & 0.9762 \\
+LSTM & time ser. & -- & none & random & 1 & 250k & 10 & -- & 0.9714 \\
+LSTM & time ser. & -- & none & random & 0.25 & 250k & 9 & -- & 0.9690 \\
+LSTM & time ser. & -- & none & random & 1 & 250k & 11 & -- & 0.9675 \\
+LSTM & time ser. & -- & none & time & 1 & 250k & 9 & -- & 0.9551 \\
+Transformer & transcr. & V4 & none & random & 1 & 250k & 9 & -- & 0.9737 \\
+Transformer & transcr. & V4 & none & random & 1 & 250k & 10 & -- & 0.9732 \\
+Transformer & transcr. & V4 & none & random & 1 & 250k & 11 & -- & 0.9723 \\
+Transformer & transcr. & V4 & none & random & 0.25 & 250k & 9 & -- & 0.9668 \\
+Transformer & transcr. & V4 & none & time & 1 & 250k & 9 & -- & 0.9517 \\
+Transformer & struct. & full & none & random & 1 & 250k & 9 & -- & 0.9739 \\
+Transformer & struct. & full & none & random & 1 & 250k & 10 & -- & 0.9709 \\
+Transformer & struct. & full & none & random & 1 & 250k & 11 & -- & 0.9672 \\
+Transformer & struct. & full & none & random & 0.25 & 250k & 9 & -- & 0.9626 \\
+Transformer & struct. & full & none & time & 1 & 250k & 9 & -- & 0.9517 \\
+Transformer & time ser. & -- & none & random & 1 & 250k & 9 & -- & 0.9750 \\
+Transformer & time ser. & -- & none & random & 1 & 250k & 11 & -- & 0.9707 \\
+Transformer & time ser. & -- & none & random & 1 & 250k & 10 & -- & 0.9698 \\
+Transformer & time ser. & -- & none & random & 0.25 & 250k & 9 & -- & 0.9648 \\
+Transformer & time ser. & -- & none & time & 1 & 250k & 9 & -- & 0.9534 \\
+\end{longtable}
+\endgroup

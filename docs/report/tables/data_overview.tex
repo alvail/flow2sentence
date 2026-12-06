@@ -1,0 +1,19 @@
+\begin{table}
+\caption{CIC-IDS2017 after preprocessing: flows (bidirectional connections split at 3\,s idle time) and packets per capture day.}
+\vspace{0.35em}
+\label{tab:data-overview}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrl}
+\toprule
+Day & Flows & Packets & Attack flows & Attack share & Attack classes \\
+\midrule
+Monday & 528543 & 10718469 & 0 & 0.0000 & -- \\
+Tuesday & 472541 & 10710230 & 11892 & 0.0252 & Brute Force \\
+Wednesday & 718027 & 12943316 & 217072 & 0.3023 & DoS / DDoS \\
+Thursday & 531590 & 8538148 & 75650 & 0.1423 & Infiltration, Web Attack \\
+Friday & 750554 & 9191727 & 328307 & 0.4374 & Botnet, DoS / DDoS, PortScan \\
+Total & 3001255 & 52101890 & 632921 & 0.2109 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

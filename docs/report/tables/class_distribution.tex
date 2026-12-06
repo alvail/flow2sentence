@@ -1,0 +1,20 @@
+\begin{table}
+\caption{Flow-level class distribution with sub-labels. '> 128 pkts' is the share of flows longer than the sequence length used by the deep models (tail truncation keeps the last packets).}
+\vspace{0.35em}
+\label{tab:class-distribution}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrlrrl}
+\toprule
+Class & Flows & Share & Days & Median pkts/flow & > 128 pkts & Sub-labels (flows) \\
+\midrule
+Normal & 2368334 & 0.7891 & Friday, Monday, Thursday, Tuesday, Wednesday & 2.0000 & 0.0077 & -- \\
+DoS / DDoS & 384441 & 0.1281 & Friday, Wednesday & 12.0000 & 0.0000 & LOIT (167369), DoS Hulk (155084), DoS GoldenEye (24807), DoS Slowhttptest (19738), DoS slowloris (17441), Heartbleed (2) \\
+PortScan & 160195 & 0.0534 & Friday & 2.0000 & 0.0000 & PortScan - Firewall off (159840), PortScan - Firewall on (355) \\
+Infiltration & 71620 & 0.0239 & Thursday & 4.0000 & 0.0009 & Dropbox download (Portscan + Nmap) (71565), Cool disk (55) \\
+Brute Force & 11892 & 0.0040 & Tuesday & 12.0000 & 0.0000 & FTP-Patator (9420), SSH-Patator (2472) \\
+Web Attack & 4030 & 0.0013 & Thursday & 3.0000 & 0.0221 & Brute Force (2696), XSS (1316), Sql Injection (18) \\
+Botnet & 743 & 0.0002 & Friday & 9.0000 & 0.0000 & ARES (743) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

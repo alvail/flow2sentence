@@ -1,0 +1,73 @@
+% Adapted project proposal (revision of the proposal agreed in November 2022), following the
+% proposal outline of 194.147. Build: pdflatex proposal.tex (twice) in docs/proposal.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm,top=1.6cm,bottom=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+\input{../supervisors.tex}
+\newcommand{\head}[1]{\par\vspace{5pt}{\large\bfseries #1}\par\vspace{1pt}}
+
+\begin{document}
+{\Large\bfseries Sequence Models on Packet Metadata for Intrusion Detection\par}
+\vspace{2pt}
+{\small Project proposal -- Interdisciplinary Project in Data Science (194.147), Master's programme Data Science, TU Wien\par
+Revised version (November 2026) of the proposal agreed in November 2022 (``Attack detection in enhanced transcriptions of TCP/IP communication flows with LSTM''), adapted to the current proposal outline and to the final project scope.\par}
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+Student & Alexander Sifel, student ID 01427034, e1427034@student.tuwien.ac.at \\
+Main supervisor & \MainSupervisor, \MainSupervisorAffil \\
+Co-supervisor & \ifx\CoSupervisor\empty \textit{to be confirmed}\else\CoSupervisor\ifx\CoSupervisorAffil\empty\else, \CoSupervisorAffil\fi\fi \\
+Domain-specific lecture & 389.159 Network Security (VU, 2.0\,h, 3.0\,ECTS), already completed (30.06.2022) \\
+\end{tabularx}
+
+\head{Abstract}
+Encryption hides the payload of network traffic; what remains observable are packet sizes, inter-arrival times and directions. Two earlier interdisciplinary projects turned such flows into sentence-like transcriptions (\emph{flow2sentence}) and classified them with text-mining models and an LSTM, which stayed below simple baselines in a binary, per-day setting. This project improves the transcription, in particular the encoding of inter-arrival times, proposes structured packet tokens as a model-oriented alternative, and compares transcription, structured tokens and raw time series with Logistic Regression, LightGBM, LSTM and Transformer on the complete CIC-IDS2017 week (3.0\,M flows, seven traffic classes) under one controlled, reproducible protocol. It addresses the extreme class imbalance, analyses true positives, false positives and false negatives, evaluates SHAP for explaining the sequence models, and audits the methodology for errors that could bias such comparisons.
+
+\head{Motivation and research questions}
+Intrusion detection on encrypted traffic must rely on flow metadata. Reading a flow as a conversation is attractive because attacks such as brute forcing, slow denial of service or port scanning have characteristic conversational rhythms, but earlier results with LSTMs were weaker than those of simple baselines, and it is unclear whether this is due to the representation, the training under imbalance, or the evaluation protocol.
+\begin{enumerate}[label=\textbf{RQ\arabic*},leftmargin=3.2em]
+  \item How can the flow2sentence transcription be improved, in particular the encoding of inter-arrival times?
+  \item How should an LSTM be trained under strong class imbalance?
+  \item How do the representations (transcription, structured tokens, time series) and model families (tabular baselines, LSTM, Transformer) compare?
+  \item Which patterns characterise true positives, false positives and false negatives?
+  \item How usable is SHAP for explaining LSTM (and Transformer) predictions?
+  \item Which methodological pitfalls affect the conclusions of such a comparison, and how much?
+\end{enumerate}
+
+\head{Methodology and process}
+The project follows the \textbf{CRISP-DM} cycle.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Business and data understanding:} attack scenarios and labelling schedule of CIC-IDS2017; flow construction from the raw PCAP captures; class and flow-length distributions; verification of the labelling rules against the published schedule.
+  \item \textbf{Data preparation:} bidirectional flows with the per-packet triplet (gap, payload size, direction); three representations: (i) flow2sentence transcriptions with six variants of size and gap symbolisation (log, decimal-digit and distribution-based decile bins), (ii) structured packet tokens (one composite token per packet with relative-time grammar, burst segments and adaptive bins), (iii) the standardised raw time series. All encoders, vocabularies and bin edges are fitted on training data only (leakage control).
+  \item \textbf{Modelling:} Logistic Regression and LightGBM on fixed-length feature vectors of each representation (numerical-vector baselines), LSTM and Transformer on the sequences; imbalance handling compared systematically (none, class-weighted loss, weighted sampler, both); a hierarchical objective (attack vs.\ Normal, then attack type) for the baselines.
+  \item \textbf{Experiment design:} explicit hypotheses and a staged plan: (A) screening of imbalance settings, transcription variants and token schemes on the validation split; (B) every model on every representation with three seeds; (C) protocol checks: time-ordered split, training-set size, open-set evaluation with a held-out attack class, objective ablation. All model selection on validation data, the test split is used once. Differences count only if they exceed the run-to-run noise measured per model family across seeds.
+  \item \textbf{Evaluation and interpretation:} post-analysis of TP, FP and FN at flow level (profiles, example flows, label checks); SHAP for all model families (linear, tree and gradient-based explainers), cross-checked against permutation importance, occlusion and counterfactual edits.
+  \item \textbf{Reproducibility:} a single resumable, scripted pipeline from PCAP to report (conda environment, fixed seeds, versioned protocol, fingerprints of the labelling rules, run manifests); all report tables and figures are generated from the run artifacts. Methods from the curriculum applied: machine learning and deep learning for sequences, experiment design and statistical comparison under noise, reproducible data processing, explainable AI.
+\end{itemize}
+
+\head{Expected results, KPIs and evaluation}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Deliverables:} a network-traffic representation suitable for LSTM analysis; Python scripts that run out of the box; performance results and a comparison with alternative classifiers; project report and poster.
+  \item \textbf{Metrics:} seven-class macro-F1 on the test split (primary, weights rare attacks equally); per-class precision and recall; as a detector, false-alarm rate on Normal flows and attack detection rate, including detection at fixed false-alarm budgets; calibration (ECE).
+  \item \textbf{Baselines:} Logistic Regression and LightGBM on numerical feature vectors of the same flows; the LSTM on the original flow2sentence transcription as reference representation.
+  \item \textbf{Success criteria:} (1) the LSTM reaches at least the macro-F1 of the strongest baseline, judged against measured seed noise (the preceding project's LSTM stayed below its baselines); (2) each proposed refinement of the transcription is kept only if it improves validation macro-F1 beyond noise; (3) the imbalance setting is chosen on validation, with false alarms reported; (4) TP/FP/FN patterns and SHAP explanations are reported for all primary models, together with their reliability.
+\end{itemize}
+
+\head{Domain-specific lecture}
+389.159 Network Security (VU, 2.0\,h, 3.0\,ECTS, lecturer Tanja Zseby), already completed on 30 June 2022, i.e.\ before the project. It covers TCP/IP communication and flows, the attack types in CIC-IDS2017 and the design and evaluation of intrusion detection systems.
+
+\head{References}
+{\small A.~K\'alnay, \emph{TCP/IP communication flows into sentence-like transcriptions}, TU Wien, 2021. \;
+A.~Marksfeld, \emph{Attack detection in transcriptions of TCP/IP communication flows with text-mining techniques}, TU Wien, 2021. \;
+I.~Sharafaldin, A.~H.~Lashkari, A.~A.~Ghorbani, Toward generating a new intrusion detection dataset and intrusion traffic characterization, ICISSP 2018. \;
+M.~Ring et al., A survey of network-based intrusion detection data sets, Computers \& Security 86, 2019.\par}
+\end{document}

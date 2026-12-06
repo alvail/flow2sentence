@@ -1,0 +1,24 @@
+\begin{table}
+\caption{False alarms of the primary runs split by whether the Normal-labelled test flow has an attacker endpoint. FAR: false-alarm rate on all Normal test flows; $n_A$: Normal test flows with an attacker endpoint; FAR$_A$: alarm rate on these flows; FAR$_B$: false-alarm rate on Normal flows between benign hosts only; FA share$_A$: share of all false alarms that have an attacker endpoint.}
+\label{tab:label-noise-far}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrlll}
+\toprule
+Run & FAR & $n_A$ & FAR$_A$ & FAR$_B$ & FA share$_A$ \\
+\midrule
+LogReg / Sentence (transcription) & 2.83\,\% & 1660 & 79.22\,\% & 2.29\,\% & 19.59\,\% \\
+LogReg / Structured tokens & 2.72\,\% & 1660 & 78.80\,\% & 2.18\,\% & 20.29\,\% \\
+LogReg / Time series & 5.21\,\% & 1660 & 80.48\,\% & 4.68\,\% & 10.83\,\% \\
+LightGBM / Sentence (transcription) & 2.19\,\% & 1660 & 62.95\,\% & 1.76\,\% & 20.12\,\% \\
+LightGBM / Structured tokens & 1.70\,\% & 1660 & 63.31\,\% & 1.27\,\% & 26.09\,\% \\
+LightGBM / Time series & 2.32\,\% & 1660 & 52.89\,\% & 1.96\,\% & 16.00\,\% \\
+LSTM / Sentence (transcription) & 1.06\,\% & 1660 & 54.04\,\% & 0.69\,\% & 35.62\,\% \\
+LSTM / Structured tokens & 1.58\,\% & 1660 & 60.30\,\% & 1.17\,\% & 26.70\,\% \\
+LSTM / Time series & 1.33\,\% & 1660 & 54.64\,\% & 0.95\,\% & 28.87\,\% \\
+Transformer / Sentence (transcription) & 1.17\,\% & 1660 & 61.45\,\% & 0.75\,\% & 36.73\,\% \\
+Transformer / Structured tokens & 1.35\,\% & 1660 & 62.53\,\% & 0.92\,\% & 32.35\,\% \\
+Transformer / Time series & 1.37\,\% & 1660 & 60.30\,\% & 0.95\,\% & 30.87\,\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,6 @@
+field,value,note
+timezone_offset_hours,3,Applied to every attack-window timestamp before label transfer (CIC_LABEL_TIME_OFFSET_HOURS default).
+time_match_rule,flow_start <= window_end and flow_end >= window_start,Flow-window overlap rule; not first-packet-only matching.
+time_interval_boundaries,inclusive,Both window boundaries are inclusive through <= and >=.
+endpoint_match_rule,bidirectional attacker-victim or attacker-only,Rules with victim=None match either endpoint equal to attacker.
+label_order_priority,first-to-last LABEL_MAPS order,Later rules can overwrite earlier labels if conditions overlap.

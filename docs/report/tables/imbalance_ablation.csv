@@ -1,0 +1,5 @@
+model,input_type,imbalance_config,setting,macro_f1,accuracy,macro_precision,macro_recall,normal_false_alarm_rate,min_attack_class_recall,Run
+lstm,structured,imbal_none,no rebalancing *,0.971207522122432,0.9850629402317693,0.9626416112585873,0.9805038882039551,0.015829652837008212,0.905473331471656,LSTM / Structured tokens
+lstm,structured,default,class-weighted loss,0.9584700265994385,0.9825373343195858,0.9370644559042524,0.9814434099480918,0.019135765979546804,0.9109187377827422,LSTM / Structured tokens
+lstm,structured,imbal_sampler_only,weighted sampler only,0.9037002343725449,0.9845198350026322,0.8640910005614151,0.9830446678940985,0.01599432513912702,0.9064507120915946,LSTM / Structured tokens
+lstm,structured,imbal_both,weighted sampler + class-weighted loss,0.7868426328145561,0.8844185442114312,0.732441299984223,0.9715969516706423,0.14421915772228655,0.953504607651494,LSTM / Structured tokens

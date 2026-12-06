@@ -1,0 +1,18 @@
+\begin{table}
+\caption{Label-transfer protocol details used during preprocessing.}
+\vspace{0.35em}
+\label{tab:labeling-protocol-reference}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lll}
+\toprule
+field & value & note \\
+\midrule
+timezone\_offset\_hours & 3 & Applied to every attack-window timestamp before label transfer (CIC\_LABEL\_TIME\_OFFSET\_HOURS default). \\
+time\_match\_rule & flow\_start <= window\_end and flow\_end >= window\_start & Flow-window overlap rule; not first-packet-only matching. \\
+time\_interval\_boundaries & inclusive & Both window boundaries are inclusive through <= and >=. \\
+endpoint\_match\_rule & bidirectional attacker-victim or attacker-only & Rules with victim=None match either endpoint equal to attacker. \\
+label\_order\_priority & first-to-last LABEL\_MAPS order & Later rules can overwrite earlier labels if conditions overlap. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

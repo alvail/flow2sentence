@@ -1,0 +1,5 @@
+model,input_type,sentence_seq_encoding,variant,data_scope,data_day,flip_rate,median_min_tokens_edited,samples_evaluated
+lstm,sentence,byte,Sent [Size [enc log2] Gap [enc b2 m1]],union,all_weekdays,0.796875,2.0,64
+lstm,structured,structured,structured-tokens,union,all_weekdays,0.640625,1.0,64
+transformer,sentence,byte,Sent [Size [enc log2] Gap [enc b2 m1]],union,all_weekdays,0.75,1.0,64
+transformer,structured,structured,structured-tokens,union,all_weekdays,0.609375,2.0,64

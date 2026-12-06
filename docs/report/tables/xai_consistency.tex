@@ -1,0 +1,25 @@
+\begin{table}
+\caption{Consistency of explanations: SHAP ranking vs an independent method on the same run. Overlap is the Jaccard index of the top-$k$ features/tokens ($k=1$ for the three time-series channels).}
+\vspace{0.35em}
+\label{tab:xai-consistency}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllrr}
+\toprule
+Run & SHAP top-3 & Other method & Other top-3 & k & Overlap \\
+\midrule
+LogReg / Sentence (transcription) & sym\_freq\_01\_a, sym\_freq\_00\_e, sent\_entropy & permutation & sym\_freq\_01\_a, sym\_freq\_17\_c, sym\_freq\_05\_7 & 5 & 0.4286 \\
+LogReg / Structured tokens & field\_trnn, field\_trpp, field\_s4 & permutation & tokbg03\_dp.s1.g0.gd0.dg9.b1.r0.tr0\_dn.s2.g0.gd0.dg9.b0.rus.trpn, field\_s1, tokbg02\_dp.s0.g0.gd0.dg9.b1.r0.tr0\_dn.s2.g0.gd0.dg9.b0.rus.trpn & 5 & 0.2500 \\
+LogReg / Time series & size\_cv, size\_dir\_neg\_cv, gap\_dir\_neg\_cv & permutation & size\_cv, size\_dir\_pos\_cv, size\_dir\_neg\_skew & 5 & 0.2500 \\
+LightGBM / Sentence (transcription) & sent\_unique\_ratio, bigram\_freq\_06\_a, sym\_freq\_03\_a & permutation & sent\_unique\_ratio, bigram\_freq\_21\_e, sym\_freq\_03\_a & 5 & 0.6667 \\
+LightGBM / Structured tokens & field\_s4, field\_s2, field\_s0 & permutation & field\_s4, field\_s0, field\_trpp & 5 & 0.6667 \\
+LightGBM / Time series & size\_mean, gap\_dir\_neg\_median, gap\_median & permutation & size\_mean, gap\_median, gap\_dir\_pos\_p75 & 5 & 0.4286 \\
+LSTM / Sentence (transcription) & l, L, Y & token occlusion & C, n, T & 5 & 0.0000 \\
+LSTM / Structured tokens & DN|S2|G2|GD2|DG10|B0|RUM|TRNN, DN|S2|G1|GD1|DG9|B0|RDM|TRNN, DN|S2|G0|GD0|DG1|B1|RDL|TRPN & token occlusion & DP|S4|G3|GD2|DG10|B0|RUL|TRPN, DP|S2|G2|GD2|DG10|B0|RUM|TRPP, SEG|I1|L4|F6 & 5 & 0.0000 \\
+LSTM / Time series & gap\_ms, dir, size & occlusion & gap\_ms, size, dir & 1 & 1.0000 \\
+Transformer / Sentence (transcription) & f, n, H & token occlusion & f, C, n & 5 & 0.2500 \\
+Transformer / Structured tokens & DP|S17|G0|GD0|DG9|B1|RDS|TRPP, DN|S0|G0|GD0|DG5|B1|RDL|TRNN, SEG|I39|L2|F7 & token occlusion & DP|S10|G0|GD0|DG9|B0|RUS|TRPP, DP|S1|G0|GD0|DG9|B1|RDS|TRPN, DP|S1|G0|GD0|DG9|B1|RUS|TRPN & 5 & 0.0000 \\
+Transformer / Time series & gap\_ms, size, dir & occlusion & size, dir, gap\_ms & 1 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

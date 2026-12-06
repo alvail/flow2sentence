@@ -1,0 +1,193 @@
+run,parent_label,sublabel,support,coarse_accuracy
+LogReg / Sentence (transcription),Botnet,ARES,74,1.0
+LogReg / Sentence (transcription),Brute Force,FTP-Patator,952,1.0
+LogReg / Sentence (transcription),Brute Force,SSH-Patator,237,1.0
+LogReg / Sentence (transcription),DoS / DDoS,DoS GoldenEye,2483,0.6963350785340314
+LogReg / Sentence (transcription),DoS / DDoS,DoS Hulk,15449,0.9972166483267525
+LogReg / Sentence (transcription),DoS / DDoS,DoS Slowhttptest,1999,0.9939969984992496
+LogReg / Sentence (transcription),DoS / DDoS,DoS slowloris,1697,0.995875073659399
+LogReg / Sentence (transcription),DoS / DDoS,Heartbleed,1,1.0
+LogReg / Sentence (transcription),DoS / DDoS,LOIT,16815,0.9966696402022004
+LogReg / Sentence (transcription),Infiltration,Cool disk,6,0.0
+LogReg / Sentence (transcription),Infiltration,Dropbox download (Portscan + Nmap),7156,0.897987702627166
+LogReg / Sentence (transcription),Normal,Normal,236834,0.9716594745686853
+LogReg / Sentence (transcription),PortScan,PortScan - Firewall off,15981,0.997497027720418
+LogReg / Sentence (transcription),PortScan,PortScan - Firewall on,39,0.717948717948718
+LogReg / Sentence (transcription),Web Attack,Brute Force,273,1.0
+LogReg / Sentence (transcription),Web Attack,XSS,130,1.0
+LogReg / Structured tokens,Botnet,ARES,74,1.0
+LogReg / Structured tokens,Brute Force,FTP-Patator,952,1.0
+LogReg / Structured tokens,Brute Force,SSH-Patator,237,1.0
+LogReg / Structured tokens,DoS / DDoS,DoS GoldenEye,2483,0.9943616592831253
+LogReg / Structured tokens,DoS / DDoS,DoS Hulk,15449,0.9978639394135542
+LogReg / Structured tokens,DoS / DDoS,DoS Slowhttptest,1999,0.9819909954977488
+LogReg / Structured tokens,DoS / DDoS,DoS slowloris,1697,0.9882144961697112
+LogReg / Structured tokens,DoS / DDoS,Heartbleed,1,1.0
+LogReg / Structured tokens,DoS / DDoS,LOIT,16815,0.999702646446625
+LogReg / Structured tokens,Infiltration,Cool disk,6,0.0
+LogReg / Structured tokens,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9035774175517048
+LogReg / Structured tokens,Normal,Normal,236834,0.9727868464831908
+LogReg / Structured tokens,PortScan,PortScan - Firewall off,15981,0.9992491083161253
+LogReg / Structured tokens,PortScan,PortScan - Firewall on,39,0.8461538461538461
+LogReg / Structured tokens,Web Attack,Brute Force,273,0.9963369963369964
+LogReg / Structured tokens,Web Attack,XSS,130,1.0
+LogReg / Time series,Botnet,ARES,74,0.9864864864864865
+LogReg / Time series,Brute Force,FTP-Patator,952,1.0
+LogReg / Time series,Brute Force,SSH-Patator,237,1.0
+LogReg / Time series,DoS / DDoS,DoS GoldenEye,2483,0.6999597261377366
+LogReg / Time series,DoS / DDoS,DoS Hulk,15449,0.9965693572399508
+LogReg / Time series,DoS / DDoS,DoS Slowhttptest,1999,0.9559779889944973
+LogReg / Time series,DoS / DDoS,DoS slowloris,1697,0.8497348261638185
+LogReg / Time series,DoS / DDoS,Heartbleed,1,1.0
+LogReg / Time series,DoS / DDoS,LOIT,16815,0.9992268807612251
+LogReg / Time series,Infiltration,Cool disk,6,0.0
+LogReg / Time series,Infiltration,Dropbox download (Portscan + Nmap),7156,0.8960313024035774
+LogReg / Time series,Normal,Normal,236834,0.9479128841298124
+LogReg / Time series,PortScan,PortScan - Firewall off,15981,0.9978098992553658
+LogReg / Time series,PortScan,PortScan - Firewall on,39,0.7948717948717948
+LogReg / Time series,Web Attack,Brute Force,273,0.9963369963369964
+LogReg / Time series,Web Attack,XSS,130,1.0
+LightGBM / Sentence (transcription),Botnet,ARES,74,1.0
+LightGBM / Sentence (transcription),Brute Force,FTP-Patator,952,1.0
+LightGBM / Sentence (transcription),Brute Force,SSH-Patator,237,1.0
+LightGBM / Sentence (transcription),DoS / DDoS,DoS GoldenEye,2483,0.9351590817559404
+LightGBM / Sentence (transcription),DoS / DDoS,DoS Hulk,15449,0.9987054178263965
+LightGBM / Sentence (transcription),DoS / DDoS,DoS Slowhttptest,1999,0.9989994997498749
+LightGBM / Sentence (transcription),DoS / DDoS,DoS slowloris,1697,0.9952857984678845
+LightGBM / Sentence (transcription),DoS / DDoS,Heartbleed,1,1.0
+LightGBM / Sentence (transcription),DoS / DDoS,LOIT,16815,0.9996431757359501
+LightGBM / Sentence (transcription),Infiltration,Cool disk,6,0.16666666666666666
+LightGBM / Sentence (transcription),Infiltration,Dropbox download (Portscan + Nmap),7156,0.9250978200111795
+LightGBM / Sentence (transcription),Normal,Normal,236834,0.9780648048844338
+LightGBM / Sentence (transcription),PortScan,PortScan - Firewall off,15981,0.9994994055440836
+LightGBM / Sentence (transcription),PortScan,PortScan - Firewall on,39,0.8974358974358975
+LightGBM / Sentence (transcription),Web Attack,Brute Force,273,0.9963369963369964
+LightGBM / Sentence (transcription),Web Attack,XSS,130,1.0
+LightGBM / Structured tokens,Botnet,ARES,74,1.0
+LightGBM / Structured tokens,Brute Force,FTP-Patator,952,1.0
+LightGBM / Structured tokens,Brute Force,SSH-Patator,237,1.0
+LightGBM / Structured tokens,DoS / DDoS,DoS GoldenEye,2483,0.9947643979057592
+LightGBM / Structured tokens,DoS / DDoS,DoS Hulk,15449,0.9988348760437569
+LightGBM / Structured tokens,DoS / DDoS,DoS Slowhttptest,1999,0.9989994997498749
+LightGBM / Structured tokens,DoS / DDoS,DoS slowloris,1697,0.9952857984678845
+LightGBM / Structured tokens,DoS / DDoS,Heartbleed,1,1.0
+LightGBM / Structured tokens,DoS / DDoS,LOIT,16815,1.0
+LightGBM / Structured tokens,Infiltration,Cool disk,6,0.6666666666666666
+LightGBM / Structured tokens,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9109837898267188
+LightGBM / Structured tokens,Normal,Normal,236834,0.9829880844811133
+LightGBM / Structured tokens,PortScan,PortScan - Firewall off,15981,0.9993742569301045
+LightGBM / Structured tokens,PortScan,PortScan - Firewall on,39,0.8974358974358975
+LightGBM / Structured tokens,Web Attack,Brute Force,273,1.0
+LightGBM / Structured tokens,Web Attack,XSS,130,1.0
+LightGBM / Time series,Botnet,ARES,74,1.0
+LightGBM / Time series,Brute Force,FTP-Patator,952,1.0
+LightGBM / Time series,Brute Force,SSH-Patator,237,1.0
+LightGBM / Time series,DoS / DDoS,DoS GoldenEye,2483,0.9975835682641966
+LightGBM / Time series,DoS / DDoS,DoS Hulk,15449,0.9990290633697974
+LightGBM / Time series,DoS / DDoS,DoS Slowhttptest,1999,0.9989994997498749
+LightGBM / Time series,DoS / DDoS,DoS slowloris,1697,0.9976428992339422
+LightGBM / Time series,DoS / DDoS,Heartbleed,1,1.0
+LightGBM / Time series,DoS / DDoS,LOIT,16815,0.9997621171573
+LightGBM / Time series,Infiltration,Cool disk,6,0.5
+LightGBM / Time series,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9401900503074343
+LightGBM / Time series,Normal,Normal,236834,0.9768318738019034
+LightGBM / Time series,PortScan,PortScan - Firewall off,15981,0.9997497027720418
+LightGBM / Time series,PortScan,PortScan - Firewall on,39,0.8974358974358975
+LightGBM / Time series,Web Attack,Brute Force,273,0.9963369963369964
+LightGBM / Time series,Web Attack,XSS,130,1.0
+LSTM / Sentence (transcription),Botnet,ARES,74,1.0
+LSTM / Sentence (transcription),Brute Force,FTP-Patator,952,0.9989495798319328
+LSTM / Sentence (transcription),Brute Force,SSH-Patator,237,1.0
+LSTM / Sentence (transcription),DoS / DDoS,DoS GoldenEye,2483,0.9935561820378574
+LSTM / Sentence (transcription),DoS / DDoS,DoS Hulk,15449,0.9991585215871578
+LSTM / Sentence (transcription),DoS / DDoS,DoS Slowhttptest,1999,0.9974987493746873
+LSTM / Sentence (transcription),DoS / DDoS,DoS slowloris,1697,0.9976428992339422
+LSTM / Sentence (transcription),DoS / DDoS,Heartbleed,1,1.0
+LSTM / Sentence (transcription),DoS / DDoS,LOIT,16815,0.9997621171573
+LSTM / Sentence (transcription),Infiltration,Cool disk,6,0.0
+LSTM / Sentence (transcription),Infiltration,Dropbox download (Portscan + Nmap),7156,0.908049189491336
+LSTM / Sentence (transcription),Normal,Normal,236834,0.9893680805965359
+LSTM / Sentence (transcription),PortScan,PortScan - Firewall off,15981,0.9992491083161253
+LSTM / Sentence (transcription),PortScan,PortScan - Firewall on,39,0.8974358974358975
+LSTM / Sentence (transcription),Web Attack,Brute Force,273,0.9963369963369964
+LSTM / Sentence (transcription),Web Attack,XSS,130,1.0
+LSTM / Structured tokens,Botnet,ARES,74,0.9864864864864865
+LSTM / Structured tokens,Brute Force,FTP-Patator,952,0.9989495798319328
+LSTM / Structured tokens,Brute Force,SSH-Patator,237,1.0
+LSTM / Structured tokens,DoS / DDoS,DoS GoldenEye,2483,0.9979863068868304
+LSTM / Structured tokens,DoS / DDoS,DoS Hulk,15449,0.9987054178263965
+LSTM / Structured tokens,DoS / DDoS,DoS Slowhttptest,1999,0.9979989994997499
+LSTM / Structured tokens,DoS / DDoS,DoS slowloris,1697,0.9970536240424278
+LSTM / Structured tokens,DoS / DDoS,Heartbleed,1,0.0
+LSTM / Structured tokens,DoS / DDoS,LOIT,16815,0.9998810585786501
+LSTM / Structured tokens,Infiltration,Cool disk,6,0.16666666666666666
+LSTM / Structured tokens,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9060927892677474
+LSTM / Structured tokens,Normal,Normal,236834,0.9841703471629918
+LSTM / Structured tokens,PortScan,PortScan - Firewall off,15981,0.9993742569301045
+LSTM / Structured tokens,PortScan,PortScan - Firewall on,39,0.8974358974358975
+LSTM / Structured tokens,Web Attack,Brute Force,273,0.9853479853479854
+LSTM / Structured tokens,Web Attack,XSS,130,1.0
+LSTM / Time series,Botnet,ARES,74,1.0
+LSTM / Time series,Brute Force,FTP-Patator,952,0.9989495798319328
+LSTM / Time series,Brute Force,SSH-Patator,237,1.0
+LSTM / Time series,DoS / DDoS,DoS GoldenEye,2483,0.995569875151027
+LSTM / Time series,DoS / DDoS,DoS Hulk,15449,0.9983170431743155
+LSTM / Time series,DoS / DDoS,DoS Slowhttptest,1999,0.9989994997498749
+LSTM / Time series,DoS / DDoS,DoS slowloris,1697,0.995875073659399
+LSTM / Time series,DoS / DDoS,Heartbleed,1,1.0
+LSTM / Time series,DoS / DDoS,LOIT,16815,0.9997621171573
+LSTM / Time series,Infiltration,Cool disk,6,0.3333333333333333
+LSTM / Time series,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9060927892677474
+LSTM / Time series,Normal,Normal,236834,0.9867333237626355
+LSTM / Time series,PortScan,PortScan - Firewall off,15981,0.9990613853951568
+LSTM / Time series,PortScan,PortScan - Firewall on,39,0.8974358974358975
+LSTM / Time series,Web Attack,Brute Force,273,0.9963369963369964
+LSTM / Time series,Web Attack,XSS,130,0.9923076923076923
+Transformer / Sentence (transcription),Botnet,ARES,74,1.0
+Transformer / Sentence (transcription),Brute Force,FTP-Patator,952,1.0
+Transformer / Sentence (transcription),Brute Force,SSH-Patator,237,1.0
+Transformer / Sentence (transcription),DoS / DDoS,DoS GoldenEye,2483,0.9943616592831253
+Transformer / Sentence (transcription),DoS / DDoS,DoS Hulk,15449,0.9994174380218784
+Transformer / Sentence (transcription),DoS / DDoS,DoS Slowhttptest,1999,0.9989994997498749
+Transformer / Sentence (transcription),DoS / DDoS,DoS slowloris,1697,0.9982321744254566
+Transformer / Sentence (transcription),DoS / DDoS,Heartbleed,1,1.0
+Transformer / Sentence (transcription),DoS / DDoS,LOIT,16815,0.999583705025275
+Transformer / Sentence (transcription),Infiltration,Cool disk,6,0.16666666666666666
+Transformer / Sentence (transcription),Infiltration,Dropbox download (Portscan + Nmap),7156,0.9048351034097261
+Transformer / Sentence (transcription),Normal,Normal,236834,0.9882744876157984
+Transformer / Sentence (transcription),PortScan,PortScan - Firewall off,15981,0.9992491083161253
+Transformer / Sentence (transcription),PortScan,PortScan - Firewall on,39,0.8974358974358975
+Transformer / Sentence (transcription),Web Attack,Brute Force,273,1.0
+Transformer / Sentence (transcription),Web Attack,XSS,130,1.0
+Transformer / Structured tokens,Botnet,ARES,74,1.0
+Transformer / Structured tokens,Brute Force,FTP-Patator,952,0.9989495798319328
+Transformer / Structured tokens,Brute Force,SSH-Patator,237,1.0
+Transformer / Structured tokens,DoS / DDoS,DoS GoldenEye,2483,0.9927507047925896
+Transformer / Structured tokens,DoS / DDoS,DoS Hulk,15449,0.9988348760437569
+Transformer / Structured tokens,DoS / DDoS,DoS Slowhttptest,1999,0.9979989994997499
+Transformer / Structured tokens,DoS / DDoS,DoS slowloris,1697,0.9941072480848556
+Transformer / Structured tokens,DoS / DDoS,Heartbleed,1,0.0
+Transformer / Structured tokens,DoS / DDoS,LOIT,16815,0.9959559916741005
+Transformer / Structured tokens,Infiltration,Cool disk,6,0.16666666666666666
+Transformer / Structured tokens,Infiltration,Dropbox download (Portscan + Nmap),7156,0.9035774175517048
+Transformer / Structured tokens,Normal,Normal,236834,0.9864504251923288
+Transformer / Structured tokens,PortScan,PortScan - Firewall off,15981,0.9990613853951568
+Transformer / Structured tokens,PortScan,PortScan - Firewall on,39,0.8974358974358975
+Transformer / Structured tokens,Web Attack,Brute Force,273,0.978021978021978
+Transformer / Structured tokens,Web Attack,XSS,130,0.9846153846153847
+Transformer / Time series,Botnet,ARES,74,1.0
+Transformer / Time series,Brute Force,FTP-Patator,952,0.9989495798319328
+Transformer / Time series,Brute Force,SSH-Patator,237,1.0
+Transformer / Time series,DoS / DDoS,DoS GoldenEye,2483,0.9967780910189287
+Transformer / Time series,DoS / DDoS,DoS Hulk,15449,0.998899605152437
+Transformer / Time series,DoS / DDoS,DoS Slowhttptest,1999,0.9979989994997499
+Transformer / Time series,DoS / DDoS,DoS slowloris,1697,0.9858573954036535
+Transformer / Time series,DoS / DDoS,Heartbleed,1,1.0
+Transformer / Time series,DoS / DDoS,LOIT,16815,0.9997621171573
+Transformer / Time series,Infiltration,Cool disk,6,0.0
+Transformer / Time series,Infiltration,Dropbox download (Portscan + Nmap),7156,0.8993851313583007
+Transformer / Time series,Normal,Normal,236834,0.986306864723815
+Transformer / Time series,PortScan,PortScan - Firewall off,15981,0.9991865340091358
+Transformer / Time series,PortScan,PortScan - Firewall on,39,0.8974358974358975
+Transformer / Time series,Web Attack,Brute Force,273,0.9963369963369964
+Transformer / Time series,Web Attack,XSS,130,1.0
